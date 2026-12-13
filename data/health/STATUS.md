@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-13T22:31:15Z`
-- **Last Checked (WIB):** `2026-12-14 05:31:15 WIB`
-- **Batch Slot:** `45`
+- **Last Checked (UTC):** `2026-12-13T23:01:14Z`
+- **Last Checked (WIB):** `2026-12-14 06:01:14 WIB`
+- **Batch Slot:** `46`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `63` · 🟡 Blocked/Geo: `1` · 🟠 Replay: `0` · 🔴 Dead: `16`)
-- **Average Live Latency:** `1763 ms`
+- **Channels Probed:** `80` (🟢 Live: `64` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `16`)
+- **Average Live Latency:** `973 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 559 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 124 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 260 ms | 2545 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 214 ms | 2494 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 125 ms | 131 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 53 ms | 105 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 153 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 352 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 232 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 326 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 143 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 161 ms | 2545 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 207 ms | 2494 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 124 ms | 131 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 144 ms | 104 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 167 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 350 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 544 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 307 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 440 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 572 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 604 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 611 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 645 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 656 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 659 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 664 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 671 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 671 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 678 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 680 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 683 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 686 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 691 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 702 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 813 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 1266 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 1408 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 1433 ms |
-| SI TV | `dhanytv` | 🟢 live | 200 | 1470 ms |
-| Scorpion | `dhanytv` | 🟢 live | 200 | 1498 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 1504 ms |
-| Series made in Spain de Pluto TV | `dhanytv` | 🟢 live | 200 | 1524 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1534 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1535 ms |
-| Shop LC | `dhanytv` | 🟢 live | 200 | 1538 ms |
-| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1598 ms |
-| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1637 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1649 ms |
-| Sala de Emergencias: Historias Inéditas | `dhanytv` | 🟢 live | 200 | 1688 ms |
-| Sea Patrol | `dhanytv` | 🟢 live | 200 | 1737 ms |
-| Scare Tactics | `dhanytv` | 🟢 live | 200 | 1795 ms |
-| Seaquest | `dhanytv` | 🟢 live | 200 | 1897 ms |
-| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 1902 ms |
-| Sam and Colby | `dhanytv` | 🟢 live | 200 | 1912 ms |
-| Sanctuary | `dhanytv` | 🟢 live | 200 | 1921 ms |
-| Settimo Cielo | `dhanytv` | 🟢 live | 200 | 1943 ms |
-| Shockwave | `dhanytv` | 🟢 live | 200 | 1979 ms |
-| Schlosshotel Orth | `dhanytv` | 🟢 live | 200 | 2004 ms |
-| Sailor Moon | `dhanytv` | 🟢 live | 200 | 2031 ms |
-| Sams Bar | `dhanytv` | 🟢 live | 200 | 2133 ms |
-| Se og Hør – rød løber | `dhanytv` | 🟢 live | 200 | 2149 ms |
-| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2172 ms |
-| Ryan and Friends | `dhanytv` | 🟢 live | 200 | 2192 ms |
-| Schnell ermittelt | `dhanytv` | 🟢 live | 200 | 2286 ms |
-| SensaCine TV x Pluto | `dhanytv` | 🟢 live | 200 | 2405 ms |
-| Sin Tetas No Hay Paraíso | `dhanytv` | 🟢 live | 200 | 2421 ms |
-| Sensing Murder | `dhanytv` | 🟢 live | 200 | 2426 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 402 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 421 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 497 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 500 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 506 ms |
+| South Park: Welcome to Canada! | `dhanytv` | 🟢 live | 200 | 521 ms |
+| Sony One Shark Tank México | `dhanytv` | 🟢 live | 200 | 543 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 548 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 550 ms |
+| South Park En Français | `dhanytv` | 🟢 live | 200 | 554 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 560 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 560 ms |
+| South Park: Original Version | `dhanytv` | 🟢 live | 200 | 561 ms |
+| South Park: Kenny Collection | `dhanytv` | 🟢 live | 200 | 566 ms |
+| South Park: Colección Kyle | `dhanytv` | 🟢 live | 200 | 585 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 598 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 630 ms |
+| South Park: Stan Collection | `dhanytv` | 🟢 live | 200 | 638 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 641 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 643 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 667 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 697 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 699 ms |
+| South Park: Kyle Collection | `dhanytv` | 🟢 live | 200 | 707 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 719 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 788 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 803 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 812 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 851 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 920 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 934 ms |
+| South Park Rockin' Out | `dhanytv` | 🟢 live | 200 | 938 ms |
+| South Park: Butters Collection | `dhanytv` | 🟢 live | 200 | 942 ms |
+| South Park: Halloween | `dhanytv` | 🟢 live | 200 | 946 ms |
+| Skjønnhetsfellen Danmark | `dhanytv` | 🟢 live | 200 | 953 ms |
+| South Park | `dhanytv` | 🟢 live | 200 | 958 ms |
+| South Park Versión Original | `dhanytv` | 🟢 live | 200 | 964 ms |
+| South Park: Into the Stars | `dhanytv` | 🟢 live | 200 | 967 ms |
+| Smurfarna | `dhanytv` | 🟢 live | 200 | 968 ms |
+| Soda | `dhanytv` | 🟢 live | 200 | 970 ms |
+| South Park: Colección Kenny | `dhanytv` | 🟢 live | 200 | 976 ms |
+| Smølferne | `dhanytv` | 🟢 live | 200 | 983 ms |
+| Smurfene | `dhanytv` | 🟢 live | 200 | 989 ms |
+| Sony One Escape Perfecto | `dhanytv` | 🟢 live | 200 | 1010 ms |
+| South Park: Cartman Collection | `dhanytv` | 🟢 live | 200 | 1029 ms |
+| Smithsonian Channel Selects | `dhanytv` | 🟢 live | 200 | 1059 ms |
+| Sitcom Legends | `dhanytv` | 🟢 live | 200 | 1105 ms |
+| Six Million Dollar Man | `dhanytv` | 🟢 live | 200 | 1114 ms |
+| South Park: Colección Stan | `dhanytv` | 🟢 live | 200 | 1146 ms |
+| South Park: Colección Cartman | `dhanytv` | 🟢 live | 200 | 1148 ms |
