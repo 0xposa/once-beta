@@ -24,9 +24,9 @@
 "status": "dead"
 },
 "http://103.58.160.157:8278/720-ANTV/playlist.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "http://116.254.112.74/hls/cakralive.m3u8": {
@@ -174,9 +174,9 @@
 "status": "dead"
 },
 "http://190.93.224.42/DISNEY-JR/index.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 11,
+"n": 12,
 "status": "live"
 },
 "http://193.46.58.239:8080/CbeebiesHD/index.m3u8": {
@@ -204,15 +204,15 @@
 "status": "live"
 },
 "http://202.150.172.59/GTVHD/index.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 188,
+"n": 189,
 "status": "dead"
 },
 "http://202.150.172.59/Indosiar/index.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 188,
+"n": 189,
 "status": "dead"
 },
 "http://202.150.172.59/MagnaChannel/index.m3u8": {
@@ -222,21 +222,21 @@
 "status": "dead"
 },
 "http://202.150.172.59/RCTIHD/index.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 188,
+"n": 189,
 "status": "dead"
 },
 "http://202.150.172.59/SCTV/tracks-v1a1/mono.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 188,
+"n": 189,
 "status": "dead"
 },
 "http://202.150.172.59/TVRI/index.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 188,
+"n": 189,
 "status": "dead"
 },
 "http://202.150.172.59/VTVHD/index.m3u8": {
@@ -270,9 +270,9 @@
 "status": "live"
 },
 "http://45.171.64.30:6060/play/a005/index.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 10,
+"n": 11,
 "status": "live"
 },
 "http://45.171.64.30:6060/play/a00k": {
@@ -708,9 +708,9 @@
 "status": "live"
 },
 "https://amc-absolutereality-1-us.plex.wurl.tv/playlist.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 11,
+"n": 12,
 "status": "live"
 },
 "https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8": {
@@ -732,9 +732,9 @@
 "status": "live"
 },
 "https://amg19223-amg19223c4-amgplt0351.playout.now3.amagi.tv/playlist/amg19223-amg19223c4-amgplt0351/playlist.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 11,
+"n": 12,
 "status": "live"
 },
 "https://amg30483-amg30483c23-amgplt0794.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg30483-amg30483c23-amgplt0794/playlist.m3u8?ads.appname=[APP_NAME]&ads.appstoreurl=[APP_STOREURL]&ads.appversion=[APP_VERSION]&ads.bundleid=[APP_BUNDLE]&ads.coppa=0&ads.country=[COUNTRY]&ads.deviceid=[DEVICE_ID]&ads.devicemake=[DEVICE_MAKE]&ads.devicemodel=[DEVICE_MODEL]&ads.devicetype=[DEVICE_TYPE]&ads.donotsell=[DNS]&ads.fck=[FCK]&ads.gdpr=[GDPR]&ads.gdprconsent=[GDPR_CONSENT]&ads.givn=[NONCE]&ads.ic=[IC]&ads.ifa=[IFA]&ads.ifatype=[IFA_TYPE]&ads.ip=[IP]&ads.lat=[LMT]&ads.network_name=[networkname]&ads.targetad=[TARGETAD_ALLOWED]&ads.ua=[UA]&ads.usprivacy=[US_PRIVACY]&ads.viewsize=[VIEWSIZE]": {
@@ -1020,9 +1020,9 @@
 "status": "dead"
 },
 "https://astatv.karaa.web.id/api/s/3489.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 6,
+"n": 7,
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/3589.m3u8": {
@@ -1050,9 +1050,9 @@
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/398.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 5,
+"n": 6,
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/4444.m3u8": {
@@ -1086,9 +1086,9 @@
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/5392.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 6,
+"n": 7,
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/5393.mpd": {
@@ -1140,9 +1140,9 @@
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/5431.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 6,
+"n": 7,
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/5434.m3u8": {
@@ -1722,9 +1722,9 @@
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/5567.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 3,
+"n": 4,
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/5568.m3u8": {
@@ -4416,9 +4416,9 @@
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/6206.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 6,
+"n": 7,
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/6207.m3u8": {
@@ -8706,9 +8706,9 @@
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/7014.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 4,
+"n": 5,
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/7015.m3u8": {
@@ -9426,9 +9426,9 @@
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/7155.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 5,
+"n": 6,
 "status": "live"
 },
 "https://astatv.karaa.web.id/api/s/7156.m3u8": {
@@ -10380,9 +10380,9 @@
 "status": "live"
 },
 "https://d9ssxzmclhfo4.cloudfront.net/bein_sports.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 11,
+"n": 12,
 "status": "live"
 },
 "https://dash3.antik.sk/live/test_360_tunebox_medium_atk/playlist.m3u8": {
@@ -10434,9 +10434,9 @@
 "status": "live"
 },
 "https://dokagents.site/live/amc/mono.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 4,
+"n": 5,
 "status": "blocked"
 },
 "https://dqi7ayt2o24fn.cloudfront.net/playlist.m3u8": {
@@ -10488,15 +10488,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/bbcearth/1024.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/bbcearth/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 5,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/bein1/1024.m3u8": {
@@ -10536,15 +10530,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/cbeebies/512.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/cbeebies/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 5,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/celestialclassic/512.m3u8": {
@@ -10602,15 +10590,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/crimeinvest/512.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/crimeinvest/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 4,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/dreamworks/1024.m3u8": {
@@ -10674,9 +10656,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/globetrekker/1024.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/globetrekker/index.m3u8": {
@@ -10692,15 +10674,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/history/512.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/history/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 5,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/hits/1024.m3u8": {
@@ -10746,15 +10722,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/kidstv/512.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/kidstv/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 4,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/kix/512.m3u8": {
@@ -10782,27 +10752,15 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/lovenature/1024.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/lovenature/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 4,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/moonbug/512.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/moonbug/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 5,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/musiktv/1024.m3u8": {
@@ -10830,15 +10788,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/nickjr/512.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/nickjr/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 5,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/originals/1024.m3u8": {
@@ -10872,15 +10824,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/rockaction/1024.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/rockaction/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 5,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/rockent/1024.m3u8": {
@@ -10998,15 +10944,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/universal/1024.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/universal/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 5,
+"n": 7,
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/zeebioskop/512.m3u8": {
@@ -11016,15 +10956,9 @@
 "status": "blocked"
 },
 "https://dsgtq5sngxkde.cloudfront.net/zoomoo/512.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 403,
-"n": 6,
-"status": "blocked"
-},
-"https://dsgtq5sngxkde.cloudfront.net/zoomoo/index.m3u8": {
-"at": 1796698874,
-"code": 403,
-"n": 5,
+"n": 7,
 "status": "blocked"
 },
 "https://dutatv.siar.us/dutatv/live/playlist.m3u8": {
@@ -11064,9 +10998,9 @@
 "status": "live"
 },
 "https://edge.medcom.id/live-edge/smil:metro.smil/playlist.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 18,
+"n": 19,
 "status": "live"
 },
 "https://fast-channels-prod.akamaized.net/out/v1/426fe60b8c1e4b0f921da72848bf55df/live.m3u8": {
@@ -11106,9 +11040,9 @@
 "status": "dead"
 },
 "https://hgmtv.com:19360/garudatvlivestreaming/garudatvlivestreaming.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 232,
+"n": 233,
 "status": "live"
 },
 "https://hgmtv.com:2020/hls/asthalive/asthalive.m3u8": {
@@ -11208,15 +11142,15 @@
 "status": "live"
 },
 "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/playlist.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/playlist.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "https://live.efarinatv.com/hls/bgtaufikganteng.m3u8": {
@@ -11238,9 +11172,9 @@
 "status": "live"
 },
 "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 424,
+"n": 425,
 "status": "live"
 },
 "https://ma.anixa.tv/clips/stream/nickelodeon/playlist.php": {
@@ -11352,9 +11286,9 @@
 "status": "live"
 },
 "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 47,
+"n": 48,
 "status": "dead"
 },
 "https://official.rbtvjogja.tv/live/mychannel.m3u8": {
@@ -11370,9 +11304,9 @@
 "status": "live"
 },
 "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 23,
+"n": 24,
 "status": "live"
 },
 "https://op-flashcon-digdayahd-1.dens.tv/h/h221/02.m3u8": {
@@ -11400,9 +11334,9 @@
 "status": "live"
 },
 "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 555,
+"n": 556,
 "status": "live"
 },
 "https://op-group1-swiftservehd-1.dens.tv/h/h192/index.m3u8": {
@@ -11436,9 +11370,9 @@
 "status": "dead"
 },
 "https://op-group1-swiftservehd-1.dens.tv/h/h234/index.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "https://op-group1-swiftservehd-1.dens.tv/h/h236/index.m3u8": {
@@ -11448,9 +11382,9 @@
 "status": "dead"
 },
 "https://op-group1-swiftservehd-1.dens.tv/h/h40/index.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "https://op-group1-swiftservehd-1.dens.tv/h/h77/index.m3u8": {
@@ -11460,153 +11394,153 @@
 "status": "dead"
 },
 "https://op-group1-swiftservesd-1.dens.tv/s/s11/index.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "https://op-group1-swiftservesd-1.dens.tv/s/s123/index2.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Aceh/hls/Aceh.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Ambon/hls/Ambon.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Babel/hls/Babel.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Bali/hls/Bali.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Bengkulu/hls/Bengkulu.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Gorontalo/hls/Gorontalo.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Jambi/hls/Jambi.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Jateng/hls/Jateng.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Jatim/hls/Jatim.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Kalsel/hls/Kalsel.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Kalteng/hls/Kalteng.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Kaltim/hls/Kaltim.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Lampung/hls/Lampung.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 51,
+"n": 52,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/NTT/hls/NTT.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Papua/hls/Papua.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Riau/hls/Riau.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 17,
+"n": 18,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Sulsel/hls/Sulsel.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Sulteng/hls/Sulteng.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Sultra/hls/Sultra.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Sulut/hls/Sulut.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Sumsel/hls/Sumsel.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 182,
+"n": 183,
 "status": "live"
 },
 "https://ott-balancer.tvri.go.id/live/eds/Sumut/hls/Sumut.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 200,
-"n": 6,
+"n": 7,
 "status": "live"
 },
 "https://ott.tv5monde.com/Content/HLS/Live/channel(style1)/index.m3u8": {
@@ -11712,15 +11646,15 @@
 "status": "live"
 },
 "https://otte.live.fly.ww.aiv-cdn.net/pdx-nitro/live/clients/dash/enc/c9sshqw4lf/out/v1/6173f88d0c4e440bb3071a1e89d3a541/cenc.mpd": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 10,
+"n": 11,
 "status": "live"
 },
 "https://otte.live.fly.ww.aiv-cdn.net/pdx-nitro/live/clients/dash/enc/jkep4tcfuk/out/v1/13282695f8bb45ae9912e9321bba21b8/cenc.mpd": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 12,
+"n": 13,
 "status": "live"
 },
 "https://otte.live.fly.ww.aiv-cdn.net/pdx-nitro/live/clients/dash/enc/wjeweupwyc/out/v1/8197c8e055c94a868623653ac55c10bf/cenc.mpd": {
@@ -11844,15 +11778,15 @@
 "status": "live"
 },
 "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 12,
+"n": 13,
 "status": "live"
 },
 "https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 12,
+"n": 13,
 "status": "live"
 },
 "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-ekhbaria/297b3ef1cd0633ad9cfba7473a686a06/index.m3u8": {
@@ -11928,15 +11862,15 @@
 "status": "dead"
 },
 "https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=7737": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 12,
+"n": 13,
 "status": "live"
 },
 "https://stream.ads.ottera.tv/playlist.m3u8?network_id=7617": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 11,
+"n": 12,
 "status": "live"
 },
 "https://stream.asianastream.com/madani/madanitv.smil/playlist.m3u8": {
@@ -11976,9 +11910,9 @@
 "status": "dead"
 },
 "https://stream.paroledivita.org/bejoy.m3u8": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 11,
+"n": 12,
 "status": "live"
 },
 "https://stream.staratv.id/hls/0/stream.m3u8": {
@@ -12072,15 +12006,15 @@
 "status": "live"
 },
 "https://times-ott-live.akamaized.net/moviesnow_wv_drm/index.mpd": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 12,
+"n": 13,
 "status": "live"
 },
 "https://times-ott-live.akamaized.net/romedynow_wv_drm/index.mpd": {
-"at": 1797217276,
+"at": 1797303674,
 "code": 200,
-"n": 12,
+"n": 13,
 "status": "live"
 },
 "https://tv.aliman.id/aliman/live.m3u8": {
@@ -12156,15 +12090,15 @@
 "status": "dead"
 },
 "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 2,
+"n": 3,
 "status": "dead"
 },
 "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 2,
+"n": 3,
 "status": "dead"
 },
 "https://video1.getstreamhosting.com:1936/8042/8042/playlist.m3u8": {
@@ -12198,9 +12132,9 @@
 "status": "live"
 },
 "https://wahyu1ptv.pages.dev/MDTV-HD.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 404,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "https://wahyu1ptv.pages.dev/SurauTV-HD.m3u8": {
@@ -12228,9 +12162,9 @@
 "status": "dead"
 },
 "https://xtdslboppkkv-pull.bpmedialive.com/live/beritasatu/abr.m3u8": {
-"at": 1797301875,
+"at": 1797303674,
 "code": 0,
-"n": 555,
+"n": 556,
 "status": "dead"
 },
 "https://xykt-fix.github.io/Y77.m3u8": {
