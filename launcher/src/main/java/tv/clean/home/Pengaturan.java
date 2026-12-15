@@ -34,6 +34,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     Pengaturan(Home h) { this(h, 0); }
 
+    static LinearLayout.LayoutParams lpTop(int top) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = top; return l; }
+
     /** [start]: the section that opens first (the Control Center's Wi-Fi and Bluetooth tiles land on theirs). */
     Pengaturan(Home h, int start) {
         super(h);
@@ -185,6 +187,25 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(250), 1); if (i % 3 > 0) lp.setMarginStart(px(16));
                 looks.addView(c, lp);
             }
+            // the chosen look's variations (Figma drafts): the look as it was, then its three variations
+            String[] vids = tv.clean.home.theme.Variant.ids(curS);
+            String curV = tv.clean.home.theme.Variant.of(home, curS);
+            panel.addView(ctv(I18n.get(lang, "tv.variant_label"), 22, 600, 0xCCFFF6EC), lpTop(px(24)));
+            LinearLayout vars = new LinearLayout(home);
+            for (int i = 0; i < vids.length; i++) {
+                final String vid = vids[i];
+                boolean sel = vid.equals(curV);
+                LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
+                c.setPadding(px(8), px(18), px(8), px(18));
+                c.addView(ctv(I18n.get(lang, "tv.variant_" + curS + "_" + vid), 24, 600, sel ? 0xFF1C1613 : Ui.TEXT), new LinearLayout.LayoutParams(-1, -2));
+                c.setBackground(card(sel, false));
+                c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
+                c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
+                c.setOnClickListener(v -> { tv.clean.home.theme.Variant.set(home, curS, vid); Hero.defaultWall = null; home.closeSheet(); home.recreate(); });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(96), 1); if (i > 0) lp.setMarginStart(px(16));
+                vars.addView(c, lp);
+            }
+            panel.addView(vars, lpTop(px(12)));
         }
         { // font: four cards, each name drawn in its own font
             LinearLayout fonts = new LinearLayout(home);
@@ -213,6 +234,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
         if (!Home.minimal(home)) dockRow(); // Clean shows every Home app in its grid: no dock size to pick
+        toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first
         partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
         widgetRows(); // which widgets, which side, what size: only while the theme shows widgets
@@ -289,6 +311,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         row.setOnClickListener(v -> {
             if (key == null) { TvViewer.setSimpleMode(home, !on); home.applySimpleMode(); }
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
+            else if ("content_first".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // a different Home layout: rebuild it
             else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
             else if (key.startsWith("w_")) { cfg.edit().putBoolean(key, !on).apply(); home.themeSync(); }
             else if (key.startsWith("part_")) { cfg.edit().putBoolean(key, !on).apply(); home.render(false); home.themeSync(); } // the Home behind follows at once

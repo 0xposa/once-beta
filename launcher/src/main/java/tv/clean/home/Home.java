@@ -304,6 +304,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
         // Top bar: greeting left, chips + clock right.
         greeting = Ui.eyebrow(this, Ui.TEXT_2);
+        if (tv.clean.home.theme.Variant.kids(this)) { greeting.setAllCaps(false); greeting.setLetterSpacing(0); greeting.setTextColor(Ui.TEXT); greeting.setTypeface(Ui.font(this, 700)); } // Kids: a big friendly title
         greeting.setMaxLines(1); greeting.setEllipsize(android.text.TextUtils.TruncateAt.END);
         root.addView(greeting, at(M, dp(Ui.SAFE_TOP + 12), W * 0.45f, -1)); // never reaches the chips on its right
         chips = new LinearLayout(this); chips.setGravity(Gravity.CENTER_VERTICAL);
@@ -595,6 +596,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         gap = dp(simple ? 18 : compact ? 12 : classic ? 8 : 16);
         tileH = tileW * 9 / 16;
         if (macLook(this) && !simple) { tileW = tileH = dp(64); gap = dp(10); }
+        if ("tvos".equals(Cfg.p(this).getString("home_style", "tvos")) && tv.clean.home.theme.Variant.kids(this) && !simple) { int n = Math.max(dock.size(), HomeDock.dockSlotCap(this)); /* the dock may not be loaded yet: size for its cap */ tileW = Math.min(tileW * 1.2f, (W - 2 * M - dp(32) - (n - 1) * gap) / n); tileH = tileW * 9 / 16; } // Kids: bigger banners, still inside the screen
         if (compact) { tileW = tileH = dp(70); gap = dp(16); } // One UI: an app bar of squircle icons
         if (classic) { gap = dp(20); tileW = (W - 2 * dp(56) - 4 * gap) / 5f; tileH = tileW * 0.56f; } // Classic 2013: five glossy tiles across the screen // Mac: small square app icons, like a real MacBook Dock
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid
@@ -637,7 +639,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void applyTextScale() {
         boolean simple = TvViewer.simpleMode(this);
         float ts = Ui.textScale(this); // Settings → Display → text size applies to the Home chrome too
-        if (greeting != null) greeting.setTextSize((simple ? 15f : 12f) * ts);
+        if (greeting != null) greeting.setTextSize((simple ? 15f : tv.clean.home.theme.Variant.kids(this) ? 36f : 12f) * ts); // Kids: the greeting is the big title
         if (clock != null) clock.setTextSize((simple ? 30f : 26f) * Acct.clockScale(this) * ts);
         if (heroActionText != null) heroActionText.setTextSize((simple ? 18f : 15f) * ts);
         if (tooltip != null) tooltip.setTextSize((simple ? 16f : 13f) * ts);
@@ -856,7 +858,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         int h = Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY);
         String g = tech.kousozo.tahoetv.core.I18n.greeting(lang, h);
         String name = guest() || kids() ? "" : Cfg.s(this, "user_name", R.string.user_name);
-        greeting.setText(!Acct.greeting(this) ? "" : name.isEmpty() ? g : g + ", " + name);
+        if (tv.clean.home.theme.Variant.kids(this)) g = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.greet_kids"); // Kids variation: "Halo, Kakak!"
+        greeting.setText(!Acct.greeting(this) ? "" : tv.clean.home.theme.Variant.kids(this) || name.isEmpty() ? g : g + ", " + name);
         updateChips();
         if (row != 0 || focusedApp() == null) renderHero();
         else if (minimal(this) && (minBox != null || clean != null)) minimalChrome(); // date and prayer countdown stay current while an app is focused
@@ -890,7 +893,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (cmp) { bandW = Math.min(bandW, W - 2 * M); bandX = (W - bandW) / 2; bandY = H - dp(24) - bandH; } // Compact: a rounded app bar, centred
         if (cls) { bandX = 0; bandW = W; bandY = 0; bandH = H; } // Classic 2013: the whole screen is the glossy black stage (no live TV behind)
         classicStage(cls);
-        dockBand.setBackground(cls ? null : cmp ? new GlassDrawable(dp(30), 0x8C1A1A1E, dp(1)) : mac ? new GlassDrawable(dp(22), 0xB82C2C2E, dp(1)) : new GlassDrawable(dp(26), 0x52141417, dp(1)));
+        dockBand.setBackground(cls ? null : cmp ? new GlassDrawable(dp(30), tv.clean.home.theme.Variant.light(this) ? 0xD9FFFFFF : 0x8C1A1A1E, dp(1)) : mac ? new GlassDrawable(dp(22), 0xB82C2C2E, dp(1)) : new GlassDrawable(dp(26), 0x52141417, dp(1)));
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) dockBand.getLayoutParams();
         bl.width = (int) bandW; bl.height = (int) bandH; bl.leftMargin = (int) bandX; bl.topMargin = (int) bandY;
         dockBand.setLayoutParams(bl);
@@ -991,7 +994,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     int rows() { return padRows.size(); }
     int rowLen(int r) {
         if (r == STRIP && compactLook() && !posters().isEmpty()) return posters().size();
-        if (r == STRIP) return Math.min(Cfg.plain(this) ? classicShelfCount() : !"tvos".equals(style(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
+        if (r == STRIP) return Math.min(Cfg.plain(this) ? classicShelfCount() : (!"tvos".equals(style(this)) || contentFirst(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
         if (r == -2) return chipViews.size();
         if (r == -1) return dock.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.HERO) ? 0 : 1; // no hero button in Minimal, or when the theme hides the hero
         return r == 0 ? dock.size() : r >= 1 && r <= padRows.size() ? padRows.get(r - 1).size() : 0;
@@ -1439,7 +1442,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 loadPoster(im, p.get(i).thumb, (int) w);
                 im.setBackgroundColor(0xFF2C2C2E); Ui.clip(im, dp(14));
                 posterRow.addView(im, at(x, top, w, ph));
-                TextView t = Ui.text(this, 14, 600, Ui.TEXT); t.setText(p.get(i).title); t.setShadowLayer(dp(6), 0, 0, 0x66000000);
+                boolean lt = tv.clean.home.theme.Variant.light(this); // Light / Colourful: dark titles, no glow
+                TextView t = Ui.text(this, 14, 600, lt ? 0xFF111318 : Ui.TEXT); t.setText(p.get(i).title); if (!lt) t.setShadowLayer(dp(6), 0, 0, 0x66000000);
                 posterRow.addView(t, at(x + dp(4), top + ph + dp(4), w, -2));
                 x += w + g;
             }
@@ -1485,6 +1489,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
         greeting.setVisibility(View.INVISIBLE); clock.setVisibility(View.GONE);
         hero.block.setVisibility(View.INVISIBLE);
+        if (tv.clean.home.theme.Variant.light(this)) hero.setScrims(false); // the bright wallpaper as it is: no dark vignette
+        if (tv.clean.home.theme.Variant.light(this)) { // Light / Colourful variations: dark ink on the bright wallpaper, no glow shadows
+            bigClock.setTextColor(0xFF111318); bigDate.setTextColor(0xFF5B6170); cardsLabel.setTextColor(0xFF111318);
+            bigClock.setShadowLayer(0, 0, 0, 0); bigDate.setShadowLayer(0, 0, 0, 0); cardsLabel.setShadowLayer(0, 0, 0, 0);
+        }
         bigClock.setText(clock.getText());
         bigClock.setTextSize(posters().isEmpty() ? 120 : 72);
         org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
@@ -1512,7 +1521,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     View stage;
     /** Classic 2013: the glossy stage sits right above the wallpaper layer, under the top bar, shelf and tiles. */
     void classicStage(boolean on) {
-        if (on && stage == null) { stage = new View(this); stage.setBackground(new ClassicStage(H * 0.47f)); root.addView(stage, root.indexOfChild(hero) + 1, new FrameLayout.LayoutParams(-1, -1)); }
+        if (on && stage == null) { stage = new View(this); stage.setBackground(classicStage()); root.addView(stage, root.indexOfChild(hero) + 1, new FrameLayout.LayoutParams(-1, -1)); }
         else if (!on && stage != null) { root.removeView(stage); stage = null; }
     }
 
@@ -1534,7 +1543,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     boolean stripAvailable() {
         if (dock.isEmpty() || Live.cached == null || Live.cached.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.CHANNELS)) return false;
-        if (!"tvos".equals(style(this)) && !TvViewer.simpleMode(this)) return true; // Compact: the channel cards sit above every app
+        if ((!"tvos".equals(style(this)) || contentFirst(this)) && !TvViewer.simpleMode(this)) return true; // Compact: the channel cards sit above every app
         int i = row == 0 ? col : Math.min(lastDockCol, dock.size() - 1);
         return i < dock.size() && dock.get(i).pkg.equals(LiveTv.PKG);
     }
@@ -1551,7 +1560,28 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     final java.util.List<tv.clean.home.theme.Component> themeParts = new ArrayList<>();
 
     /** Whether the current theme shows this part (its default, or the user's switch in Settings). */
-    boolean part(tv.clean.home.theme.Part p) { return TvViewer.simpleMode(this) || curTheme().on(this, p); }
+    /** The Classic stage in the chosen variation; Linen decodes its photo at half size (RGB_565, under 1 MB). */
+    ClassicStage classicStage() {
+        String v = tv.clean.home.theme.Variant.of(this, "classic");
+        Bitmap linen = null;
+        if ("linen".equals(v)) try {
+            BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.RGB_565; o.inSampleSize = 2;
+            linen = BitmapFactory.decodeResource(getResources(), R.drawable.theme_classic_linen, o);
+        } catch (OutOfMemoryError | RuntimeException ignored) { }
+        return new ClassicStage(H * 0.47f, v, linen);
+    }
+
+    /** The "content first" preference: Home leads with what's on (the v2 screen drafts) instead of the look's calm v1 layout. */
+    static boolean contentFirst(android.content.Context c) { return Cfg.p(c).getBoolean("content_first", false); }
+
+    boolean part(tv.clean.home.theme.Part p) {
+        if (p == tv.clean.home.theme.Part.HERO && tv.clean.home.theme.Variant.kids(this) && !TvViewer.simpleMode(this)) return false; // Kids variation: no hero text
+        if (contentFirst(this) && !TvViewer.simpleMode(this)) { // v2 drafts: what's on leads, apps follow, widgets step aside
+            if (p == tv.clean.home.theme.Part.HERO || p == tv.clean.home.theme.Part.CHANNELS) return true;
+            if (p == tv.clean.home.theme.Part.WIDGETS) return false;
+        }
+        return TvViewer.simpleMode(this) || curTheme().on(this, p);
+    }
 
     tv.clean.home.theme.Theme curTheme() {
         String id = Cfg.p(this).getString("home_style", "tvos");
@@ -1630,6 +1660,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
         ui.removeCallbacks(trendTick);
         App a = idle ? null : row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
+        boolean cf = contentFirst(this) && !TvViewer.simpleMode(this);
+        if (cf) for (App d : dock) if (d.pkg.equals(LiveTv.PKG)) { a = d; break; } // content first: what's on leads
         heroAction.setVisibility(a == null || !part(tv.clean.home.theme.Part.HERO) ? View.GONE : View.VISIBLE);
         if (a != null && a.pkg.equals(Trending.YT) && !trending.isEmpty()) {
             hero.stopPreview();
@@ -1654,10 +1686,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             return;
         }
         boolean onLive = a != null && a.pkg.equals(LiveTv.PKG) && Live.cached != null && !Live.cached.isEmpty() && (row == 0 || row == -1 || row == STRIP)
-                || (!"tvos".equals(style(this)) && !TvViewer.simpleMode(this) && Live.cached != null && !Live.cached.isEmpty() && row <= 0 && !mc());
+                || ((!"tvos".equals(style(this)) || cf) && !TvViewer.simpleMode(this) && Live.cached != null && !Live.cached.isEmpty() && row <= 0 && !mc());
         if (onLive && !part(tv.clean.home.theme.Part.CHANNELS)) onLive = false; // the theme (or the user) turned the channel list off
         if (onLive) {
-            boolean cards = !"tvos".equals(style(this)) && !TvViewer.simpleMode(this);
+            boolean cards = (!"tvos".equals(style(this)) || cf) && !TvViewer.simpleMode(this);
             float cw = cards ? (W - 2 * M - widgetsRoom() - (Cfg.plain(this) ? 5 : 3) * dp(14)) / (Cfg.plain(this) ? 6f : 4f) : Math.min(dp(170), (W - 2 * M - widgetsRoom() - 4 * dp(14)) / 5f), ch = cards ? cw * 9 / 16f : H * 0.11f;
             FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) liveStrip.getLayoutParams();
             // Above the magnified dock and its label: bigger tiles (simple mode, Classic) push the shelf up instead of under them
@@ -1766,6 +1798,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void heroActivate() {
         if (dock.isEmpty()) return;
         int i = Math.min(lastDockCol, dock.size() - 1);
+        if (contentFirst(this) && !TvViewer.simpleMode(this) && !minimal(this)) // content first: the hero is always ONCE Live, so is its Watch button
+            for (int k = 0; k < dock.size(); k++) if (dock.get(k).pkg.equals(LiveTv.PKG)) { i = k; break; }
         App a = dock.get(i);
         if (a.pkg.equals(Trending.YT) && !trending.isEmpty()) { start(Trending.watch(trending.get(trendIndex % trending.size()).id), Trending.YT); return; }
         launch(a.launch, a, dockTiles.get(i));

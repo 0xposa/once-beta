@@ -30,6 +30,20 @@ public final class Widgets implements Component {
         }
     }
 
+    static Skin skin(String theme, String variant) {
+        switch (theme + "/" + variant) { // the Figma variations: Material teal / monochrome / high contrast
+            case "material/teal": return new Skin(0xFF00594F, 0xFFD2F2EC, 0xFF00594F, 0xFF00201C, 0xFF2D4F49, 0xFF27486B, 0xFFCDE3FF, 0xFF3F4F4C, 32, 0);
+            case "material/mono": return new Skin(0xFF3A3A3A, 0xFFE4E4E4, 0xFF3A3A3A, 0xFF111111, 0xFF4A4A4A, 0xFF2E2E2E, 0xFFFFFFFF, 0xFF2E2E2E, 32, 0);
+            case "material/contrast": return new Skin(0xFF6B5300, 0xFFFFD84D, 0xFF000000, 0xFF000000, 0xFF332800, 0xFF00344F, 0xFF9CDCFF, 0xFF1C1C1C, 32, 0x80FFFFFF);
+            case "tvos/day": return new Skin(0x8C2B3E63, 0x8C2B3E63, 0xFFFF8A80, 0xFFFFFFFF, 0xCCFFFFFF, 0x8C2B3E63, 0xFF8EE3A8, 0x8C2B3E63, 26, 0x40FFFFFF); // daylight: blue-tinted glass
+            case "tvos/night": return new Skin(0xB30B0B12, 0xB30B0B12, 0xFFFF8A80, 0xFFFFFFFF, 0xB3FFFFFF, 0xB30B0B12, 0xFF8EE3A8, 0xB30B0B12, 26, 0x1FFFFFFF); // night: deeper glass
+            case "compact/light": case "compact/colourful": return new Skin(0xFF3E7BD6, 0xFFFFFFFF, 0xFF3E91FF, 0xFF111318, 0xFF5B6170, 0xFF2F7D57, 0xFFDDF7E8, 0xFF5B4FC8, 22, 0x14000000); // One UI light cards
+            case "compact/dark": return new Skin(0xFF1F4E8C, 0xFF1C1F26, 0xFF3E91FF, 0xFFF2F4F8, 0xFFA0A6B2, 0xFF1C1F26, 0xFF4CD08A, 0xFF242833, 22, 0);
+            case "mac/night": return new Skin(0xFF1D3A5F, 0xFF2C2C2E, 0xFFFF6961, 0xFFF2F2F7, 0xFFAEAEB2, 0xFF2C2C2E, 0xFF8EE3A8, 0xFF3A2152, 20, 0);
+        }
+        return skin(theme);
+    }
+
     static Skin skin(String theme) {
         switch (theme) {
             case "tvos": return new Skin(0x8C17171A, 0x8C17171A, 0xFFFF8A80, 0xFFFFFFFF, 0xCCFFFFFF, 0x8C17171A, 0xFF8EE3A8, 0x8C17171A, 26, 0x33FFFFFF);
@@ -56,7 +70,7 @@ public final class Widgets implements Component {
     @Override public Part part() { return Part.WIDGETS; }
 
     @Override public void attach(Host h) {
-        s = skin(theme);
+        s = skin(theme, Variant.of(h.ctx(), theme));
         String sz = size(h.ctx());
         scale = "s".equals(sz) ? 0.85f : "l".equals(sz) ? 1.15f : 1f;
         col = new LinearLayout(h.ctx()); col.setOrientation(LinearLayout.VERTICAL);
