@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Phase F: Wi-Fi and Bluetooth inside ONCE Settings -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Lean Engine: close cached background processes of apps left behind (normal permission, never foreground apps). -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <package android:name="tech.kousozo.once.arcade" />
+    </queries>
+    <application android:supportsRtl="true" android:label="@string/app_name" android:theme="@style/HomeTheme" android:icon="@mipmap/ic_launcher" android:banner="@drawable/banner" android:allowBackup="false" android:networkSecurityConfig="@xml/network_security_config">
+        <provider android:name=".LegacyTls" android:authorities="${applicationId}.legacytls" android:exported="false" android:initOrder="1000" />
+        <activity android:name=".Home" android:launchMode="singleTask" android:exported="true"
+            android:stateNotNeeded="true" android:screenOrientation="sensorLandscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- The remote's Apps button sends ALL_APPS. -->
+            <intent-filter>
+                <action android:name="android.intent.action.ALL_APPS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- Jadwal TV: what's on now/next (EPG), local channels first; choosing one opens BitTV. -->
+        <!-- Built-in Live TV player (opened from its dock tile / app grid, or from Jadwal TV). -->
+        <activity android:name=".LiveTv" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <activity android:name=".RecordingPlayer" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <activity android:name=".Onboarding" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" android:windowSoftInputMode="adjustResize"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <activity android:name=".LiveSetup" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <activity android:name=".Live" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <activity android:name=".ArcadeActivity" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <activity android:name=".Prayer$WakeActivity" android:exported="false" android:excludeFromRecents="true"
+            android:showOnLockScreen="true" android:turnScreenOn="true" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" />
+        <service android:name=".PushJobService" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".Keys" android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/keys" />
+        </service>
+        <!-- Setup channel for the phone app over ADB; only WRITE_SECURE_SETTINGS holders (adb shell) can send. -->
+        <receiver android:name=".Config" android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- Prayer time: banner + adzan, re-armed after reboots. -->
+        <receiver android:name=".Prayer$Alarm" android:exported="false" />
+        <receiver android:name=".About$Done" android:exported="false" />
+        <receiver android:name=".AppInstaller$Done" android:exported="false" />
+        <receiver android:name=".Reminder" android:exported="false" />
+        <receiver android:name=".Prayer$Boot" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+        <!-- Screensaver: the macOS-style lock screen with the wallpaper slideshow. -->
+        <service android:name=".Lock" android:exported="true" android:label="Lock screen"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter><action android:name="android.service.dreams.DreamService" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </service>
+    </application>
+</manifest>

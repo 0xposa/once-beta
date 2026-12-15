@@ -1,0 +1,192 @@
+# Pasang dan atur
+
+> **Terakhir diperbarui:** 2026-12-04 · **Pemilik:** [@0xposa](https://github.com/0xposa) · **Berlaku untuk:** ONCE 4.0.1
+
+[← Dokumentasi](../README.md) · [English](../INSTALL.md)
+
+**Ringkasnya:** nyalakan USB debugging di TV, pasang aplikasi ONCE di HP Android yang satu Wi-Fi dengan TV, buka tab
+**Pasang**, pilih TV, lalu ketuk **Pasang ke Android TV**. Tidak perlu komputer.
+
+## Daftar isi
+
+- [Gambaran](#gambaran)
+- [Persiapan](#persiapan)
+- [Video](#video)
+- [Play Protect](#play-protect)
+- [Pasang dari HP](#pasang-dari-hp)
+- [Pasang dari komputer](#pasang-dari-komputer)
+- [Aplikasi desktop](#aplikasi-desktop)
+- [Pengaturan](#pengaturan)
+- [Kunci API (opsional)](#kunci-api-opsional)
+- [Debloat](#debloat)
+- [Mengatasi masalah](#mengatasi-masalah)
+- [Kembalikan TV seperti semula](#kembalikan-tv-seperti-semula)
+
+## Gambaran
+
+| Perangkat | Cara | Waktu |
+|---|---|---|
+| Android TV / TV box | [Dari HP](#pasang-dari-hp) (disarankan) atau [dari komputer](#pasang-dari-komputer) | 5–10 menit |
+| HP atau tablet Android | Pasang `ONCE-Phone-and-Tablet.apk` | 1 menit |
+| macOS, Windows, Debian/Ubuntu | [Aplikasi desktop](#aplikasi-desktop) | 2 menit |
+| LG webOS | Developer Mode, lihat [webos/README.md](../../webos/README.md) | 15 menit |
+
+Semua file ada di halaman [rilis terbaru](https://github.com/0xposa/once-beta/releases/latest).
+
+## Persiapan
+
+- Android TV 8.0 atau lebih baru. ONCE Home bukan untuk HP.
+- **USB debugging** di TV:
+  1. Buka **Setelan → Preferensi Perangkat → Tentang**.
+  2. Pilih **Build** 7 kali sampai muncul tulisan Anda sudah menjadi developer.
+  3. Buka **Setelan → Preferensi Perangkat → Opsi developer**, lalu nyalakan **USB debugging**.
+
+## Video
+
+Video panduan ±70 detik: memilih file yang tepat, memasang aplikasi HP, melewati peringatan Play Protect, lalu memasang ONCE ke TV dari HP.
+
+[▶️ Tonton video panduan](../readme/install-tutorial.mp4)
+
+## Play Protect
+
+ONCE tidak dari Play Store, jadi Android bisa menampilkan **"Diblokir oleh Play Protect"** atau **"Aplikasi tidak dikenal"**. ONCE gratis dan open source; kodenya bisa dicek di repo ini.
+
+1. Ketuk **Detail lainnya → Tetap instal**. Ini cara yang disarankan: Play Protect tetap menyala.
+2. **Hanya jika tombol "Tetap instal" tidak ada:** buka **Play Store → foto profil → Play Protect → ⚙️**, matikan **Pindai aplikasi dengan Play Protect**, pasang ONCE, lalu **nyalakan lagi**. Jangan biarkan mati: Play Protect melindungi HP dari aplikasi berbahaya.
+3. Pastikan file diunduh dari [rilis resmi](https://github.com/0xposa/once-beta/releases/latest) atau [github.com/0xposa/once-beta](https://github.com/0xposa/once-beta), bukan dari grup atau situs lain.
+
+## Pasang dari HP
+
+Butuh HP atau tablet Android yang terhubung ke Wi-Fi yang sama dengan TV.
+
+1. Di HP, pasang [`ONCE-Phone-and-Tablet.apk`](https://github.com/0xposa/once-beta/releases/latest/download/ONCE-Phone-and-Tablet.apk) lalu buka **ONCE**.
+2. Buka tab **Pasang**. Aplikasi memindai Wi-Fi dan menampilkan TV yang ditemukan. Bisa juga ketik alamat IP TV.
+3. Pilih TV. Di TV muncul **"Izinkan USB debugging?"**. Centang **Selalu izinkan**, lalu pilih **OK**.
+4. Pilih aplikasi bawaan yang ingin dimatikan.
+5. Isi nama, kota, foto, aplikasi dock dan kunci API. Semua opsional.
+6. Ketuk **Pasang ke Android TV**.
+7. Setelah selesai, ketuk **Matikan debugging di TV**.
+
+Hasilnya: ONCE Home terpasang dan jadi layar utama, screensaver aktif, dan HP sudah terhubung.
+
+Untuk mengubah pengaturan, nyalakan lagi debugging lalu buka tab **Pasang**. **Pulihkan TV ke bawaan…** mengembalikan semuanya
+seperti bawaan pabrik.
+
+## Pasang dari komputer
+
+Butuh Python 3, JDK 17, Android SDK (platform 36, build-tools 34+) dan alamat IP TV.
+
+1. Ambil kode dan siapkan:
+
+   ```bash
+   git clone https://github.com/0xposa/once-beta.git
+   cd once-home
+   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+   ```
+
+2. Opsional, isi kunci API:
+
+   ```bash
+   cp secrets.example.properties secrets.properties
+   ```
+
+3. Build lalu pasang launcher:
+
+   ```bash
+   export TV_HOST=192.168.1.50   # IP TV Anda
+   ./build-and-install.sh
+   ```
+
+4. Beri izin satu kali:
+
+   ```bash
+   T=".venv/bin/python tools/tv.py"
+   $T 'pm grant tech.kousozo.once.home android.permission.ACCESS_FINE_LOCATION'
+   $T 'pm grant tech.kousozo.once.home android.permission.WRITE_SECURE_SETTINGS'
+   $T 'pm grant tech.kousozo.once.home android.permission.RECORD_AUDIO'
+   $T 'appops set tech.kousozo.once.home SYSTEM_ALERT_WINDOW allow'
+   $T 'appops set tech.kousozo.once.home GET_USAGE_STATS allow'
+   $T 'appops set tech.kousozo.once.home REQUEST_INSTALL_PACKAGES allow'
+   $T 'cmd package set-home-activity tech.kousozo.once.home/tv.clean.home.Home'
+   $T 'settings put secure screensaver_components tech.kousozo.once.home/tv.clean.home.Lock'
+   $T 'settings put secure screensaver_enabled 1'
+   ```
+
+5. Opsional, matikan launcher bawaan (bisa dikembalikan):
+
+   ```bash
+   tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx
+   ```
+
+Sudah punya APK-nya? Pasang, lalu jalankan langkah 4 dan 5 agar jadi layar utama:
+
+```bash
+export TV_HOST=192.168.1.50   # dipakai tools/tv.py di langkah 4 dan 5
+adb connect $TV_HOST:5555
+adb install ONCE-Android-TV.apk
+```
+
+## Aplikasi desktop
+
+| Sistem | File | Pertama kali dibuka |
+|---|---|---|
+| macOS (Apple Silicon) | `ONCE-macos-arm64.dmg` | Klik kanan aplikasi → **Open** → **Open** |
+| macOS (Intel) | `ONCE-macos-intel.dmg` | Sama seperti di atas |
+| Windows 10/11 | `ONCE-windows.msi` | SmartScreen: **More info → Run anyway** |
+| Debian / Ubuntu | `ONCE-linux-amd64.deb` | `sudo apt install ./ONCE-linux-amd64.deb` |
+
+- Data aplikasi: `~/.tahoetv/`. Rekaman: `~/Movies/ONCE` (macOS) atau `~/Videos/ONCE`.
+- Server IPTV rumah memakai port **8088**. Nyalakan di Setelan → Server IPTV, atau aktifkan mulai otomatis (bawaannya mati).
+
+## Pengaturan
+
+Kebanyakan diatur dari aplikasi HP. Nilai bawaan ada di
+[`launcher/src/main/res/values/config.xml`](../../launcher/src/main/res/values/config.xml): ukuran dock, jumlah kolom
+Launchpad, aplikasi dock awal, nama, foto profil, kota, dan jeda ganti wallpaper.
+
+**Saluran sendiri:** tambahkan URL playlist di aplikasi HP, atau file playlist di desktop (Setelan → Tambah file
+playlist).
+
+## Kunci API (opsional)
+
+Simpan di `secrets.properties` (jangan pernah di-commit) atau isi dari aplikasi HP. Kunci kosong = fiturnya disembunyikan.
+
+| Kunci | Fitur |
+|---|---|
+| `gemini.apiKey` | Asisten |
+| `youtube.apiKey` | "Trending di YouTube" |
+| `tmdb.apiKey` | "Populer di Netflix" |
+| `homeassistant.url`, `homeassistant.token` | Panel rumah |
+| `account.url` | [Server akun](../ACCOUNTS.md) opsional |
+
+## Debloat
+
+Daftar paket yang aman dimatikan ada di [`debloat-list.txt`](../../debloat-list.txt). Matikan sedikit demi sedikit:
+
+```bash
+tools/disable.sh com.miui.tv.analytics tv.alphonso.alphonso_eula
+```
+
+`tools/disable.sh` menolak paket inti Android.
+
+## Mengatasi masalah
+
+| Gejala | Solusi |
+|---|---|
+| HP tidak menemukan TV | Pastikan satu Wi-Fi dan USB debugging menyala; ketik IP TV |
+| Pertanyaan "Izinkan USB debugging?" tidak muncul | Bangunkan TV, tekan Home, lalu coba lagi |
+| `adb: device offline` | `adb disconnect && adb connect <ip>:5555` |
+| Launcher bawaan muncul lagi | Jalankan lagi `tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx` |
+| TV box tidak punya opsi debugging | Lihat [#26](https://github.com/0xposa/once-beta/issues/26) dan [#36](https://github.com/0xposa/once-beta/issues/36) |
+
+## Kembalikan TV seperti semula
+
+Dari aplikasi HP: **Pasang → Pulihkan TV ke bawaan…**. Dari komputer:
+
+```bash
+./restore.sh
+.venv/bin/python tools/tv.py 'pm enable com.google.android.tvlauncher'
+.venv/bin/python tools/tv.py 'pm uninstall tech.kousozo.once.home'
+```
+
+Panduan lengkap tiap layar dan tombol: [USER-GUIDE.md](../USER-GUIDE.md) (bahasa Inggris).

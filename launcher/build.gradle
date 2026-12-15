@@ -1,0 +1,111 @@
+plugins { id "com.android.application" }
+
+// API keys live in secrets.properties (gitignored); see secrets.example.properties.
+def secrets = new Properties()
+def sf = rootProject.file("secrets.properties")
+// -PpublicBuild: nothing personal compiled in (release APKs); keys are then set from the phone app at runtime.
+if (sf.exists() && !project.hasProperty("publicBuild")) sf.withInputStream { secrets.load(it) }
+def secret = { String k -> "\"" + (secrets.getProperty(k) ?: "") + "\"" }
+
+// Release key shared with the phone app (keystore.properties, gitignored). Falls back to debug when absent.
+def ksProps = new Properties()
+def ksFile = rootProject.file("keystore.properties")
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+
+android {
+    namespace "tv.clean.home"
+    compileSdk 36
+    defaultConfig {
+        applicationId "tech.kousozo.once.home" // ONCE Home; classes stay in tv.clean.home
+        minSdk 23
+        targetSdk 35
+        versionCode project.property("tahoe.versionCode").toString().toInteger()
+        versionName project.property("tahoe.version").toString()
+        buildConfigField "boolean", "STANDALONE_MODE", "false"
+        buildConfigField "boolean", "HOSPITALITY_MODE", "false"
+        // -PfdroidBuild: the F-Droid build server runs assembleRelease; the store updates the app, not ONCE itself.
+        buildConfigField "boolean", "SELF_UPDATE", project.hasProperty("fdroidBuild") ? "false" : "true"
+        // ONCE+ Hospitality defaults; the control plane (/api/public/hospitality-apps) overrides them at runtime.
+        // Pinned to one release + its SHA-256: device-owner TVs install silently, so never "latest" without a hash.
+        buildConfigField "String", "KARKADE_APK_URL", "\"https://github.com/0xposa/once-beta/releases/download/v2.0.0/TahoeArcade-Android-TV.apk\""
+        buildConfigField "String", "KARKADE_APK_SHA256", "\"9352909a228bef5ef136b324bdcc5f7904ee5e91d3a1234a08d748ef830787a3\""
+        buildConfigField "String", "ONMUSIC_APK_URL", "\"" + (project.findProperty("onmusic.apkUrl") ?: "https://github.com/0xposa/mochy-tv-lite/releases/download/tv-v1.0.0/Music-Android-TV.apk") + "\""
+        buildConfigField "String", "ONMUSIC_APK_SHA256", "\"" + (project.findProperty("onmusic.apkSha256") ?: "e53b910ad21e03457cc9399ce43e6465daf617c6ec2f6c7b9385d69c0e018ea1") + "\""
+        buildConfigField "String", "YOUTUBE_API_KEY", secret("youtube.apiKey")
+        buildConfigField "String", "GEMINI_API_KEY", secret("gemini.apiKey")
+        buildConfigField "String", "TMDB_API_KEY", secret("tmdb.apiKey")
+        buildConfigField "String", "GEMINI_MODEL", "\"" + (secrets.getProperty("gemini.model") ?: "gemini-3.5-flash-lite") + "\""
+        buildConfigField "String", "HA_URL", secret("homeassistant.url")
+        buildConfigField "String", "HA_TOKEN", secret("homeassistant.token")
+    }
+    // No Google-encrypted dependency block in the APK: F-Droid / IzzyOnDroid can't read it and flag it.
+    dependenciesInfo { includeInApk false; includeInBundle false }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile rootProject.file(ksProps["storeFile"])
+                storePassword ksProps["storePassword"]
+                keyAlias ksProps["keyAlias"]
+                keyPassword ksProps["keyPassword"]
+            }
+        }
+    }
+    compileOptions {
+        coreLibraryDesugaringEnabled true // java.time / java.util.function on Android 6–7 set-top boxes
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            ndk { abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64" } // x86: 32-bit Intel boxes and Android TV emulators
+            // Keep R8 disabled to preserve Kotlin 2.4 :core metadata and Media3 FFmpeg JNI callbacks.
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+        standalone {
+            initWith release
+            buildConfigField "boolean", "STANDALONE_MODE", "true"
+            matchingFallbacks = ["release"]
+        }
+        // F-Droid / IzzyOnDroid: no private API keys (build with -PpublicBuild), no self-updater; the store updates it.
+        fdroid {
+            initWith release
+            buildConfigField "boolean", "SELF_UPDATE", "false"
+            matchingFallbacks = ["release"]
+        }
+        // ONCE+ Hospitality: hotel / guest-house home screen (GuestHome) with install-on-tap Karkade and OnMusic.
+        hospitality {
+            initWith release
+            buildConfigField "boolean", "HOSPITALITY_MODE", "true"
+            matchingFallbacks = ["release"]
+        }
+    }
+    lint { abortOnError false }
+    // FFmpeg .so files compressed in the APK (smaller download for the TV stick); Android unpacks them on install
+    packaging { jniLibs { useLegacyPackaging true } }
+}
+
+// The standalone build is ONCE Live, its own app for people who keep their own launcher (GitHub releases).
+androidComponents {
+    onVariants(selector().withBuildType("standalone")) { it.applicationId.set("tech.kousozo.once.live") }
+    onVariants(selector().withBuildType("hospitality")) { it.applicationId.set("tech.kousozo.once.hospitality") }
+}
+
+dependencies {
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
+    implementation "com.google.zxing:core:3.5.3"                 // QR codes for pairing
+    implementation "org.nanohttpd:nanohttpd-websocket:2.3.1"     // companion server (HTTP + WebSocket)
+    // Jadwal TV: channel list / EPG / local-TV logic shared with the phone and desktop apps (ADB/WebSocket clients left out).
+    // Watching itself happens in BitTV.
+    implementation(project(":core")) { exclude group: "dev.mobile"; exclude group: "org.java-websocket" }
+    implementation "androidx.media3:media3-exoplayer:1.5.1"       // built-in Live TV player (HLS + DASH)
+    implementation "androidx.media3:media3-exoplayer-hls:1.5.1"
+    implementation "androidx.media3:media3-exoplayer-dash:1.5.1"
+    // FFmpeg audio decoders (AC-3, E-AC-3, DTS, MP2…) used after the device's own; Jellyfin's build of the media3 extension
+    implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1"
+    // E4: installs src/main/baseline-prof.txt on sideloaded installs, so a fresh install starts compiled (tools/art_profile_to_baseline.py)
+    implementation "androidx.profileinstaller:profileinstaller:1.3.1"
+}

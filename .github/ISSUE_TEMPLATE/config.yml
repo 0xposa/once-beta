@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Install guide / Panduan instalasi
+    url: https://github.com/0xposa/once-beta/blob/main/docs/INSTALL.md
+    about: Install on a TV, phone and desktop (Bahasa Indonesia — docs/id/INSTALL.md)
+  - name: ⬇️ Latest release / Unduh rilis terbaru
+    url: https://github.com/0xposa/once-beta/releases/latest
+    about: TV/phone APK, macOS DMG, Windows MSI
+  - name: 🌐 Website
+    url: https://github.com/0xposa/once-beta
+    about: What ONCE is, how to use it, FAQ
+  - name: 🔒 Security issue / Celah keamanan
+    url: https://github.com/0xposa/once-beta/security/advisories/new
+    about: Report privately, never in a public issue

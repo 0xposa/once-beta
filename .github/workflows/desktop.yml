@@ -1,0 +1,278 @@
+# Multi-platform installers: Desktop (macOS Apple Silicon, macOS Intel, Windows), Android (Android TV Launcher, Companion App) and LG webOS.
+# Runs on demand and on version tags; tagged builds are attached to the GitHub release.
+name: Multi-platform Release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Verify release tag matches gradle.properties
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          expected=$(awk -F= '/^tahoe\.version=/{gsub(/\r/,"",$2); print $2}' gradle.properties)
+          actual="${GITHUB_REF_NAME#v}"
+          actual_base="${actual%%-*}"
+          test "$actual_base" = "$expected" || { echo "::error::Tag $GITHUB_REF_NAME (base $actual_base) does not match tahoe.version=$expected"; exit 1; }
+      - name: JVM tests (core, desktop)
+        run: ./gradlew --no-daemon -PpublicBuild :core:test :desktop:test
+
+  desktop:
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15-intel  # Intel, macOS 13+
+            task: packageDmg
+            out: desktop/build/compose/binaries/main/dmg/*.dmg
+            suffix: macos-intel
+          - os: macos-latest    # Apple silicon (arm64)
+            task: packageDmg
+            out: desktop/build/compose/binaries/main/dmg/*.dmg
+            suffix: macos-arm64
+          - os: windows-latest
+            task: packageMsi
+            out: desktop/build/compose/binaries/main/msi/*.msi
+            suffix: windows
+          - os: ubuntu-latest   # Debian / Ubuntu (x86_64)
+            task: packageDeb
+            out: desktop/build/compose/binaries/main/deb/*.deb
+            suffix: linux-amd64
+    runs-on: ${{ matrix.os }}
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main') && 'release' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      # Release signing key so the bundled launcher inside desktop installers is signed with the release key (#92)
+      - name: Release signing key
+        if: (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main') && env.KEYSTORE_B64 != ''
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          JKS="${RUNNER_TEMP//\\//}/release.jks"
+          echo "$KEYSTORE_B64" | base64 -d > "$JKS"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=tahoetv\nkeyPassword=%s\n' "$JKS" "$STORE_PASSWORD" "$KEY_PASSWORD" > keystore.properties
+      # macOS Developer ID + notarization (#55). Needs secrets MACOS_CERT_P12_B64, MACOS_CERT_PASSWORD, MACOS_SIGN_IDENTITY
+      # ("Developer ID Application: Name (TEAMID)"), APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD. Without them the DMG stays unsigned.
+      - name: macOS signing certificate
+        if: runner.os == 'macOS' && startsWith(github.ref, 'refs/tags/v') && env.CERT_B64 != ''
+        env:
+          CERT_B64: ${{ secrets.MACOS_CERT_P12_B64 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        shell: bash
+        run: |
+          KC="$RUNNER_TEMP/tahoe-signing.keychain-db"; KCPASS="$(uuidgen)"
+          echo "$CERT_B64" | base64 -d > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KCPASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPASS" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/cert.p12"
+          echo "MACOS_SIGN_IDENTITY=$SIGN_IDENTITY" >> "$GITHUB_ENV"
+          echo "MACOS_KEYCHAIN=$KC" >> "$GITHUB_ENV"
+          echo "APPLE_ID=${{ secrets.APPLE_ID }}" >> "$GITHUB_ENV"
+          echo "APPLE_TEAM_ID=${{ secrets.APPLE_TEAM_ID }}" >> "$GITHUB_ENV"
+          echo "APPLE_APP_PASSWORD=${{ secrets.APPLE_APP_PASSWORD }}" >> "$GITHUB_ENV"
+      - name: Linux packaging dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fakeroot dpkg-dev binutils
+      - name: Build (public, no API keys)
+        shell: bash
+        run: ./gradlew --no-daemon -PpublicBuild :desktop:${{ matrix.task }}
+      # The Debian package was called tahoe-tv up to 4.0.4; it is "once" now. Replaces/Conflicts make apt swap the old one out.
+      - name: Deb replaces tahoe-tv
+        if: runner.os == 'Linux'
+        run: |
+          # Best effort: if this fails the original deb is kept (a warning, not a broken release).
+          deb=$(ls desktop/build/compose/binaries/main/deb/*.deb | head -1)
+          d=$(mktemp -d)
+          if dpkg-deb -R "$deb" "$d"; then
+            c="$d/DEBIAN/control"; echo "--- control before ---"; cat "$c"
+            body=$(sed '/^[[:space:]]*$/d' "$c") # no blank lines: a blank line would start a second package entry
+            printf '%s\nReplaces: tahoe-tv\nConflicts: tahoe-tv\nProvides: tahoe-tv\n' "$body" > "$c"
+            echo "--- control after ---"; cat "$c"
+            if fakeroot dpkg-deb -b "$d" "$deb.new" || dpkg-deb --root-owner-group -b "$d" "$deb.new"; then mv "$deb.new" "$deb"; dpkg-deb -f "$deb" Package Replaces
+            else echo "::warning::could not repackage the deb; shipping it without Replaces: tahoe-tv"; fi
+          else echo "::warning::could not unpack the deb"; fi
+      # Windows Authenticode (#55): a code-signing certificate as a base64 .pfx in MSI_CERT_PFX_B64 + MSI_CERT_PASSWORD.
+      - name: Sign the MSI
+        if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/v') && env.PFX_B64 != ''
+        env:
+          PFX_B64: ${{ secrets.MSI_CERT_PFX_B64 }}
+          PFX_PASSWORD: ${{ secrets.MSI_CERT_PASSWORD }}
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_B64))
+          $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
+          Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi | ForEach-Object {
+            & $signtool sign /f $pfx /p $env:PFX_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "ONCE" $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed" }
+            & $signtool verify /pa $_.FullName
+          }
+          Remove-Item $pfx
+      - name: Rename
+        shell: bash
+        run: for f in ${{ matrix.out }}; do mv "$f" "$(dirname "$f")/ONCE-${{ matrix.suffix }}.${f##*.}"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ONCE-${{ matrix.suffix }}
+          path: ${{ matrix.out }}
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
+          files: ${{ matrix.out }}
+          prerelease: ${{ contains(github.ref_name, '-') }}
+
+  # LG webOS package, installed from a computer with Developer Mode (webos/README.md). Unsigned, like any sideloaded .ipk.
+  webos:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: LG CLI
+        run: npm install -g --ignore-scripts @webos-tools/cli@3.2.6
+      - name: Test and package
+        run: |
+          sh webos/package.sh
+          mkdir -p dist
+          cp webos/dist/*.ipk dist/ONCE-webOS.ipk
+          (cd dist && sha256sum ONCE-webOS.ipk > ONCE-webOS.ipk.sha256)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ONCE-webOS
+          path: dist/*
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
+          files: dist/*
+          prerelease: ${{ contains(github.ref_name, '-') }}
+
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main') && 'release' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      # Same release key every time, so installed apps update in place (a throwaway debug key made every release a different signature).
+      - name: Release signing key
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::ANDROID_KEYSTORE_B64 secret missing"; exit 1; }
+          JKS="${RUNNER_TEMP//\\//}/release.jks"
+          echo "$KEYSTORE_B64" | base64 -d > "$JKS"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=tahoetv\nkeyPassword=%s\n' "$JKS" "$STORE_PASSWORD" "$KEY_PASSWORD" > keystore.properties
+      - name: Build Android APKs (public, no API keys)
+        shell: bash
+        run: |
+          ./gradlew --no-daemon -PpublicBuild :launcher:assembleRelease :launcher:assembleStandalone :companion:assembleRelease
+          mkdir -p dist
+          cp launcher/build/outputs/apk/release/launcher-release.apk dist/ONCE-Android-TV.apk
+          cp launcher/build/outputs/apk/standalone/launcher-standalone.apk dist/ONCE-Live-Android-TV.apk
+          cp companion/build/outputs/apk/release/companion-release.apk dist/ONCE-Phone-and-Tablet.apk
+          (cd dist && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ONCE-android-apks
+          path: dist/*
+      # Release notes = a plain "which file do I download?" guide, then this version's section of CHANGELOG.md
+      # (the changelog part is also shown inside the apps). ONCE+ Hospitality is not released publicly.
+      - if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          vb="${v%%-*}"
+          awk -v v="$v" -v vb="$vb" '$0 ~ "^## " {p = ($2 == v || $2 == vb)} p && !/^## /' CHANGELOG.md > changes.md
+          test -s changes.md || echo "ONCE $v" > changes.md
+          { cat .github/release-guide.md; echo "## Apa yang baru"; cat changes.md; } > release-notes.md
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
+          files: dist/*
+          body_path: release-notes.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+
+  # Cross-repo Official Suite Bundle: ONCE + latest ONCE Arcade Native APK (from 0xposa/once-beta)
+  suite-bundle:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0 (pinned like the other actions)
+        with:
+          name: ONCE-android-apks
+          path: bundle
+      - name: Fetch latest ONCE Arcade Native APK from 0xposa/once-beta & package Suite Bundle
+        shell: bash
+        run: |
+          set -e
+          # URL and the SHA-256 GitHub records for the asset ("sha256:<hex>"); the download must match it
+          read -r ARCADE_URL ARCADE_SHA < <(curl -sSL -H "Accept: application/vnd.github+json" https://api.github.com/repos/0xposa/once-beta/releases/latest \
+            | python3 -c 'import sys,json; d=json.load(sys.stdin); a=next((a for a in (d.get("assets") or []) if a.get("name","").endswith(".apk")), None); print((a["browser_download_url"]+" "+(a.get("digest") or "").replace("sha256:","")) if a else "")' || true)
+          if [ -n "$ARCADE_URL" ]; then
+            curl -fsSL "$ARCADE_URL" -o bundle/TahoeArcade-Android-TV.apk
+            if [ -n "$ARCADE_SHA" ]; then
+              echo "$ARCADE_SHA  bundle/TahoeArcade-Android-TV.apk" | sha256sum -c - || { echo "::error::ONCE Arcade APK does not match its published SHA-256"; exit 1; }
+            else
+              echo "::warning::0xposa/once-beta gives no SHA-256 for its APK; bundled unchecked."
+            fi
+          else
+            echo "Note: 0xposa/once-beta latest release APK not published yet; bundling ONCE APKs only."
+          fi
+          cat > bundle/README-BUNDLE.txt <<'EOF'
+          ONCE + ONCE Arcade Official Suite Bundle
+          =============================================
+          1. ONCE-Android-TV.apk        -> Aplikasi utama ONCE (Android TV)
+          2. TahoeArcade-Android-TV.apk    -> Aplikasi Native 60 FPS ONCE Arcade (Disarankan)
+          3. ONCE-Phone-and-Tablet.apk  -> Aplikasi Companion untuk HP / Tablet / Smartboard
+
+          Repositori Terpisah & Tersinkron:
+          - ONCE     : https://github.com/0xposa/once-beta
+          - ONCE Arcade : https://github.com/0xposa/once-beta
+          - Web Client   : https://fk0u.github.io/tahoe-arcade/
+          EOF
+          mkdir -p out
+          (cd bundle && sha256sum *.apk > SHA256SUMS && zip -r ../out/ONCE-TV-Suite-Bundle.zip .)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ONCE-TV-Suite-Bundle
+          path: out/ONCE-TV-Suite-Bundle.zip
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
+          files: out/ONCE-TV-Suite-Bundle.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}

@@ -1,0 +1,42 @@
+# Metadata for fdroiddata (metadata/tech.kousozo.once.home.yml): the ONCE TV app (home screen + live TV).
+# -PfdroidBuild turns off the in-app updater; -PpublicBuild leaves out every private API key.
+# IzzyOnDroid can ship the GitHub release APK instead (same package, same code).
+Categories:
+  - System
+  - Multimedia
+License: GPL-3.0-only
+SourceCode: https://github.com/0xposa/once-beta
+IssueTracker: https://github.com/0xposa/once-beta/issues
+AntiFeatures:
+  Tracking:
+    en-US: Sends an anonymous device ID, device model, Android and app version, country and language to github.com/0xposa/once-beta for update notices and announcements, plus crash reports (error and redacted recent log; can be turned off in Settings).
+  NonFreeNet:
+    en-US: Live TV channels, weather and the channel guide come from third-party services.
+
+RepoType: git
+Repo: https://github.com/0xposa/once-beta.git
+
+Builds:
+  - versionName: 4.0.5
+    versionCode: 57
+    commit: v4.0.5
+    subdir: launcher
+    gradle:
+      - yes
+    gradleprops:
+      - publicBuild
+      - fdroidBuild
+  - versionName: 4.0.6
+    versionCode: 58
+    commit: v4.0.6
+    subdir: launcher
+    gradle:
+      - yes
+    gradleprops:
+      - publicBuild
+      - fdroidBuild
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 4.0.6
+CurrentVersionCode: 58

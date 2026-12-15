@@ -1,0 +1,529 @@
+package tv.clean.home;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.media.AudioManager;
+import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.provider.Settings;
+import android.view.*;
+import android.widget.*;
+import java.io.File;
+import java.util.*;
+import tech.kousozo.tahoetv.core.DeviceProfile;
+import tech.kousozo.tahoetv.core.I18n;
+import tech.kousozo.tahoetv.core.PlayPrefs;
+import tech.kousozo.tahoetv.core.Viewer;
+import tech.kousozo.tahoetv.core.WallpaperProvider;
+import tech.kousozo.tahoetv.core.WatchRecap;
+
+/** Core Control Center grid, shared sheet base ([Grid]), slider, and focused-app menu ([AppMenu]). */
+final class Sheets {
+    private Sheets() {}
+
+    interface Adjust { void by(int dir); }
+
+    static final class Item {
+        int icon; String title, sub; Runnable enter; Adjust adjust; boolean wide; float level = -1; boolean on;
+        boolean pill, round, big; // tvOS 26 Control Center shapes: capsule, icon-only circle, large square-ish tile
+        Item(int icon, String title, String sub, Runnable enter) { this.icon = icon; this.title = title; this.sub = sub; this.enter = enter; }
+        Item wide() { wide = true; return this; }
+        Item adjust(Adjust a) { adjust = a; return this; }
+        Item level(float l) { level = l; return this; }
+        Item on(boolean b) { on = b; return this; }
+        Item pill() { pill = true; return this; }
+        Item round() { round = true; return this; }
+        Item big() { big = true; return this; }
+    }
+
+    /** Glass panel with rows of items (a row holds one wide item or up to two normal ones). */
+    static abstract class Grid extends FrameLayout implements Sheet {
+        final Home home;
+        final LinearLayout panel;
+        final ScrollView scroll;
+        final List<List<Item>> rows = new ArrayList<>();
+        final List<List<View>> views = new ArrayList<>();
+        int r, c;
+        int base = 0x12FFFFFF; // unfocused tile fill
+        int roundSize; // > 0: icon-only tiles are circles of this size
+        final float d;
+        final float S; // Figma 1920 grid
+        final boolean fromEnd; // docked right (Control Center): slides in from the edge instead of fading in
+
+        Grid(Home h, int widthDp, int gravity) {
+            super(h);
+            home = h; d = Ui.dp(h, 1); S = h.W / 1920f; fromEnd = (gravity & Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) == Gravity.END;
+            setBackgroundColor(Cfg.plain(getContext()) ? 0xFF15181D : 0x9915100D); // 60 % ember scrim: flat, no live blur on 1 GB sticks (motion.html#control-center)
+            panel = new LinearLayout(h); panel.setOrientation(LinearLayout.VERTICAL);
+            panel.setPadding(Math.round(48 * S), Math.round(48 * S), Math.round(48 * S), Math.round(48 * S));
+            setClickable(true);
+            setOnClickListener(v -> h.closeSheet());
+            scroll = new ScrollView(h);
+            scroll.setClickable(true);
+            scroll.setVerticalScrollBarEnabled(false); scroll.setFillViewport(false);
+            scroll.setBackground(new GlassDrawable(44 * S, 0xF02A211C, Math.max(1f, S)));
+            Ui.clip(scroll, 44 * S);
+            scroll.addView(panel, new ScrollView.LayoutParams(-1, -2));
+            float want = (gravity & Gravity.END) != 0 ? Math.max(widthDp * d, 860 * S) : widthDp * d; // the Control Center is the Figma 860-wide sheet
+            int responsiveW = (int) Math.min(want, Math.max(280 * d, h.W - 32 * d));
+            LayoutParams lp = new LayoutParams(responsiveW, -2, gravity);
+            lp.topMargin = lp.bottomMargin = lp.rightMargin = lp.leftMargin = Math.round(48 * S);
+            addView(scroll, lp);
+        }
+
+        abstract void fill();
+
+        void header(String eyebrow, String title) {
+            TextView e = Ui.eyebrow(getContext(), Ui.TEXT_3); e.setText(eyebrow);
+            TextView t = Ui.text(getContext(), Ui.HEADLINE, 600, Ui.TEXT); t.setText(title);
+            e.setPadding((int) (6 * d), 0, 0, 0); t.setPadding((int) (6 * d), (int) (4 * d), 0, (int) (12 * d));
+            panel.addView(e); panel.addView(t);
+        }
+
+        void add(Item... items) { rows.add(Arrays.asList(items)); }
+
+        void rebuild() {
+            int keepR = r, keepC = c;
+            panel.removeAllViews(); rows.clear(); views.clear();
+            fill();
+            for (int rIdx = 0; rIdx < rows.size(); rIdx++) {
+                List<Item> row = rows.get(rIdx);
+                LinearLayout line = new LinearLayout(getContext());
+                boolean rounds = roundSize > 0 && !row.isEmpty() && row.get(0).round;
+                List<View> vs = new ArrayList<>();
+                for (int i = 0; i < row.size(); i++) {
+                    final Item it = row.get(i);
+                    final int rr = rIdx, cc = i;
+                    View v = tile(it);
+                    v.setClickable(true);
+                    v.setFocusable(false);
+                    v.setFocusableInTouchMode(false);
+                    v.setOnClickListener(clicked -> {
+                        r = rr; c = cc;
+                        render();
+                        Item cur = rows.get(rr).get(cc); // the current item: refresh() swaps them without new views
+                        if (cur.enter != null) { cur.enter.run(); if (cur.adjust != null && isAttachedToWindow()) refresh(); } // steppers: OK changes the value too
+                        else if (cur.adjust != null) { cur.adjust.by(1); refresh(); }
+                    });
+                    LinearLayout.LayoutParams lp = it.round && roundSize > 0 ? new LinearLayout.LayoutParams(roundSize, roundSize) : new LinearLayout.LayoutParams(0, -2, 1);
+                    if (i > 0) lp.setMarginStart(it.round && roundSize > 0 ? 0 : (int) (10 * d));
+                    if (rounds && i > 0) line.addView(new Space(getContext()), new LinearLayout.LayoutParams(0, 1, 1)); // circles spread across the row
+                    line.addView(v, lp); vs.add(v);
+                }
+                LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = (int) ((roundSize > 0 ? 12 : 8) * d);
+                panel.addView(line, ll);
+                views.add(vs);
+            }
+            if (rows.isEmpty()) { r = 0; c = 0; return; }
+            r = Math.min(keepR, rows.size() - 1); c = Math.min(keepC, rows.get(r).size() - 1);
+            render();
+        }
+
+        static String cleanSub(String sub) { return sub.replace("  ·  ◀ ▶", "").replace("   ◀ ▶", "").replace("◀ ▶", "").trim(); }
+        static String pct(String sub) { return sub == null ? "" : sub.replace("◀ ▶", "").replace("%", "").trim(); }
+
+        /** ◀ ▶ on a slider or stepper: re-read the items and update the tiles' text and level in place, no relayout of
+         *  the sheet. Falls back to a full rebuild only if the grid's shape changed. */
+        void refresh() {
+            List<List<Item>> old = new ArrayList<>(rows);
+            int kids = panel.getChildCount();
+            rows.clear();
+            fill();
+            while (panel.getChildCount() > kids) panel.removeViewAt(kids); // fill() may add a header again: drop it
+            boolean same = rows.size() == old.size();
+            for (int i = 0; same && i < rows.size(); i++) same = rows.get(i).size() == old.get(i).size();
+            if (!same) { rows.clear(); rows.addAll(old); rebuild(); return; }
+            for (int i = 0; i < rows.size(); i++) for (int j = 0; j < rows.get(i).size(); j++) {
+                Item it = rows.get(i).get(j); View v = views.get(i).get(j);
+                Slider sl = v.findViewWithTag("sl");
+                TextView t = v.findViewWithTag("t"), sb = v.findViewWithTag("s");
+                if (sl != null) { if (sl.level != it.level) { sl.level = it.level; sl.invalidate(); } setIf(t, pct(it.sub)); }
+                else { setIf(t, it.title); if (sb != null && it.sub != null) setIf(sb, cleanSub(it.sub)); }
+                ImageView g = v.findViewWithTag("g"); if (g != null && it.icon != old.get(i).get(j).icon) g.setImageResource(it.icon);
+                v.setContentDescription(it.title + (it.sub != null && !it.sub.isEmpty() ? ", " + it.sub : ""));
+            }
+            render();
+        }
+        private static void setIf(TextView t, String s) { if (t != null && !s.contentEquals(t.getText())) t.setText(s); }
+
+        TextView ptv(Context ctx, String text, float sizePx, int wght, int color) {
+            TextView t = new TextView(ctx);
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * 1.15f); // a little larger than the design, for the sofa
+            t.setTypeface(Ui.font(ctx, wght)); t.setTextColor(color); t.setText(text);
+            t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
+            return t;
+        }
+
+        /** Figma control tile: 28 radius, 24 padding; icon above title and caption, or (wide / slider) icon beside them. */
+        View tile(Item it) {
+            Context ctx = getContext();
+            if (it.round || it.big) {
+                LinearLayout t = new LinearLayout(ctx); t.setOrientation(LinearLayout.VERTICAL); t.setGravity(Gravity.CENTER);
+                t.setContentDescription(it.title);
+                ImageView g = Ui.icon(ctx, it.icon, 20, Ui.TEXT); g.setTag("g");
+                int gs = Math.round((it.big ? 60 : 36) * S);
+                t.addView(g, new LinearLayout.LayoutParams(gs, gs));
+                if (it.big) {
+                    TextView ti = ptv(ctx, it.title, 22, 500, Ui.TEXT); ti.setTag("t");
+                    LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2); tl.topMargin = Math.round(10 * S);
+                    t.addView(ti, tl);
+                    if (it.sub != null && !cleanSub(it.sub).isEmpty()) { TextView sb = ptv(ctx, cleanSub(it.sub), 18, 500, Ui.TEXT_2); sb.setTag("s"); sb.setGravity(Gravity.CENTER); LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-2, -2); sbl.topMargin = Math.round(4 * S); t.addView(sb, sbl); }
+                    t.setMinimumHeight(Math.round(170 * S));
+                }
+                return styled(t, it);
+            }
+            boolean horizontal = it.wide || it.level >= 0 || it.pill;
+            LinearLayout t = new LinearLayout(ctx);
+            t.setOrientation(horizontal ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+            if (horizontal) t.setGravity(Gravity.CENTER_VERTICAL);
+            int pad = Math.round(24 * S);
+            t.setPadding(horizontal ? Math.round(28 * S) : pad, pad, horizontal ? Math.round(28 * S) : pad, pad);
+            t.setContentDescription(it.title + (it.sub != null && !it.sub.isEmpty() ? ", " + it.sub : ""));
+            ImageView g = Ui.icon(ctx, it.icon, 20, Ui.TEXT); g.setTag("g");
+            int gs = Math.round((horizontal ? 32 : 34) * S);
+            t.addView(g, new LinearLayout.LayoutParams(gs, gs));
+            if (it.level >= 0) {
+                Slider sl = new Slider(ctx, it.level); sl.setTag("sl");
+                LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, Math.max(6, Math.round(12 * S)), 1); sp.setMarginStart(Math.round(20 * S)); sp.setMarginEnd(Math.round(20 * S));
+                t.addView(sl, sp);
+                String pct = pct(it.sub);
+                TextView num = ptv(ctx, pct, 30, 600, Ui.TEXT); num.setTag("t");
+                t.addView(num);
+                return styled(t, it);
+            }
+            LinearLayout col = new LinearLayout(ctx); col.setOrientation(LinearLayout.VERTICAL);
+            TextView ti = ptv(ctx, it.title, 24, 400, Ui.TEXT); ti.setTag("t");
+            col.addView(ti);
+            if (it.sub != null && !it.sub.isEmpty()) {
+                TextView sb = ptv(ctx, cleanSub(it.sub), 19, 500, Ui.TEXT_2); sb.setTag("s");
+                LinearLayout.LayoutParams sl2 = new LinearLayout.LayoutParams(-2, -2); sl2.topMargin = Math.round(horizontal ? 4 * S : 14 * S);
+                col.addView(sb, sl2);
+            }
+            LinearLayout.LayoutParams cl = horizontal ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-1, -2);
+            if (horizontal) cl.setMarginStart(Math.round(20 * S)); else cl.topMargin = Math.round(14 * S);
+            t.addView(col, cl);
+            return styled(t, it);
+        }
+
+        private View styled(LinearLayout t, Item it) {
+            Context ctx = getContext();
+            float rad = it.round ? roundSize / 2f : it.pill || it.level >= 0 ? 60 * S : it.big ? 44 * S : 28 * S;
+            t.setBackground(new GlassDrawable(rad, Ui.cardFill(ctx, it.on ? 0x2E5CD1FF : base), Ui.highContrast(ctx) ? 2 * d : 0));
+            return t;
+        }
+
+        private static final String[] TEXT_TAGS = {"t", "s"}; // allocated once, not per tile per focus move
+
+        void render() {
+            if (views.isEmpty() || r < 0 || r >= views.size() || c < 0 || c >= views.get(r).size()) return;
+            for (int i = 0; i < views.size(); i++) for (int j = 0; j < views.get(i).size(); j++) {
+                boolean f = i == r && j == c;
+                View v = views.get(i).get(j);
+                Item it = rows.get(i).get(j);
+                ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), 0xF2FFF6EC) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : base));
+                int col = f ? Ui.INK : Ui.TEXT;
+                ImageView ic = v.findViewWithTag("g");
+                if (ic != null) ic.setImageTintList(Ui.tint(col));
+                for (String tag : TEXT_TAGS) {
+                    TextView tv = v.findViewWithTag(tag);
+                    if (tv != null) { tv.setTextColor(tag.equals("s") ? (f ? 0xB31A1411 : Ui.TEXT_2) : col); tv.setShadowLayer(0, 0, 0, 0); }
+                }
+                Slider sl = v.findViewWithTag("sl");
+                if (sl != null) { sl.dark = f; sl.invalidate(); }
+                v.animate().scaleX(f ? (it.round ? 1.1f : 1.04f) : 1f).scaleY(f ? (it.round ? 1.1f : 1.04f) : 1f).setDuration(Ui.dur(v.getContext(), Ui.FAST)).start();
+            }
+            View line = (View) views.get(r).get(c).getParent();
+            scroll.post(() -> scroll.smoothScrollTo(0, Math.max(0, line.getTop() - (int) (60 * d))));
+        }
+
+        @Override public boolean key(KeyEvent e) {
+            if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
+            if (rows.isEmpty()) return false;
+            Item it = rows.get(r).get(c);
+            switch (e.getKeyCode()) {
+                case KeyEvent.KEYCODE_DPAD_UP: Ui.click(panel); if (r > 0) { r--; c = Math.min(c, rows.get(r).size() - 1); render(); } return true;
+                case KeyEvent.KEYCODE_DPAD_DOWN: Ui.click(panel); if (r < rows.size() - 1) { r++; c = Math.min(c, rows.get(r).size() - 1); render(); } return true;
+                case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT: {
+                    Ui.click(panel);
+                    int dir = e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
+                    if (panel.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) dir = -dir; // D-pad follows the mirrored grid
+                    // a stepper (sleep timer, Move, Kids limits) takes ◀ ▶ itself; other tiles move focus along the row
+                    boolean canMove = c + dir >= 0 && c + dir < rows.get(r).size();
+                    if (it.adjust != null) { it.adjust.by(dir); refresh(); }
+                    else if (canMove) { c += dir; render(); }
+                    return true;
+                }
+                case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
+                    if (e.getRepeatCount() == 0) {
+                        if (it.enter != null) { it.enter.run(); if (it.adjust != null && isAttachedToWindow()) refresh(); }
+                        else if (it.adjust != null) { it.adjust.by(1); refresh(); }
+                    }
+                    return true;
+            }
+            return false;
+        }
+
+        @Override public void onClose() {}
+    }
+
+    static final class Slider extends View {
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); float level; boolean dark;
+        Slider(Context c, float level) { super(c); this.level = level; }
+        @Override protected void onDraw(Canvas c) {
+            float h = getHeight(), w = getWidth();
+            p.setColor(dark ? 0x26000000 : 0x33FFFFFF); c.drawRoundRect(0, 0, w, h, h / 2, h / 2, p);
+            p.setColor(dark ? Ui.INK : Ui.TEXT); c.drawRoundRect(0, 0, Math.max(h, w * level), h, h / 2, h / 2, p);
+        }
+    }
+
+    // ---------------------------------------------------------------- Control Center pop-ups
+
+    /** tvOS-style pop-up from a Control Center tile: Wi-Fi networks, Bluetooth devices, or audio outputs. Back returns
+     *  to Control Center. The lists come from [DeviceSettings], the same ones Settings shows. */
+    static final class Popup extends Grid {
+        static final int WIFI = 0, BT = 1, AUDIO = 2;
+        private final int mode;
+        private final DeviceSettings dev;
+
+        Popup(Home h, int mode) {
+            super(h, 440, Gravity.END | Gravity.TOP);
+            this.mode = mode;
+            final String lang = TvViewer.get(h).getLanguage();
+            dev = new DeviceSettings(new DeviceSettings.Rows() {
+                @Override public void link(String title, String sub, Runnable go) {
+                    boolean active = sub != null && sub.equals(I18n.get(lang, "audio.active"));
+                    add(new Item(icon(), title, sub, go).pill().on(active));
+                }
+                @Override public void refresh() { post(Popup.this::refresh); }
+                @Override public Home home() { return h; }
+                @Override public String lang() { return lang; }
+            });
+            Control.dock(this);
+            rebuild();
+        }
+
+        private int icon() { return mode == WIFI ? R.drawable.ic_wifi : mode == BT ? R.drawable.ic_bluetooth : R.drawable.ic_volume_2; }
+
+        @Override void fill() {
+            String lang = TvViewer.get(home).getLanguage();
+            TextView t = ptv(home, I18n.get(lang, mode == WIFI ? "tv.cc_wifi" : mode == BT ? "tv.cc_bluetooth" : "audio.title"), 30, 600, Ui.TEXT);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.bottomMargin = Math.round(8 * S);
+            panel.addView(t, tl);
+            if (mode == WIFI) dev.wifi(); else if (mode == BT) dev.bluetooth(); else dev.audioOutputs();
+        }
+
+        @Override public boolean key(KeyEvent e) {
+            if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { home.closeSheet(); home.openControl(); }
+                return true;
+            }
+            return super.key(e);
+        }
+
+        @Override public void onClose() { dev.stop(); }
+    }
+
+    // ---------------------------------------------------------------- Control Center
+
+    static final class Control extends Grid {
+        Control(Home h) {
+            super(h, 440, Gravity.END | Gravity.TOP);
+            dock(this);
+            rebuild();
+        }
+
+        /** tvOS 26: no sheet, just glass controls floating under the top bar on the right. */
+        static void dock(Grid g) {
+            float S = g.S;
+            g.base = 0x26FFFFFF;
+            // one solid card on the right, kept clear of the dock: it scrolls instead of running into the app row
+            g.scroll.setBackground(new GlassDrawable(40 * S, 0xEB1C1714, Math.max(1f, S)));
+            g.panel.setPadding(Math.round(24 * S), Math.round(24 * S), Math.round(24 * S), Math.round(24 * S));
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) g.scroll.getLayoutParams();
+            lp.gravity = Gravity.END | Gravity.TOP;
+            lp.width = Math.round(620 * S); lp.topMargin = Math.round(120 * S); lp.bottomMargin = Math.round(56 * S); lp.rightMargin = Math.round(96 * S);
+            g.roundSize = Math.round(84 * S);
+            g.setBackgroundColor(0xD90E0A08); // the Home behind is dimmed enough that the dock does not compete with the panel
+        }
+
+        @Override void fill() {
+            Home h = home;
+            final String lang = TvViewer.get(h).getLanguage();
+            addProfileHeader(h, lang);
+            int left = h.sleepLeft();
+            Item sleep = new Item(R.drawable.ic_clock, I18n.get(lang, "tv.cc_sleep_timer"),
+                    (left == 0 ? I18n.get(lang, "tv.cc_off") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left))) + "  ·  ◀ ▶",
+                    () -> h.stepSleep(1)).adjust(h::stepSleep).big().on(left > 0);
+            Item power = new Item(R.drawable.ic_power, I18n.get(lang, "tv.cc_power_off"), "", () -> { h.closeSheet(); h.powerOff(); }).big();
+            Item wifi = new Item(R.drawable.ic_wifi, I18n.get(lang, "tv.cc_wifi"), ssid(h), () -> { h.closeSheet(); h.openSheet(new Popup(h, Popup.WIFI)); }).pill();
+            Item bt = new Item(R.drawable.ic_bluetooth, I18n.get(lang, "tv.cc_bluetooth"), remoteLine(h, lang), () -> { h.closeSheet(); h.openSheet(new Popup(h, Popup.BT)); }).pill();
+            if (h.kids()) add(sleep.wide()); // kids keep the sleep timer, never power, Wi-Fi or Bluetooth
+            else { add(power, sleep); add(wifi, bt); }
+            addVolumeAndMediaRows(h, lang);
+            Item prayer = round(R.drawable.ic_moon_star, Prayer.islam(h) ? I18n.get(lang, "tv.home_chip_prayer") : I18n.get(lang, "faith.schedule"), () -> { h.closeSheet(); h.openPrayer(); });
+            Item guide = round(R.drawable.ic_tv, I18n.get(lang, "tv.home_chip_guide"), () -> { h.closeSheet(); h.start(new Intent(h, Live.class)); });
+            Item arcade = round(R.drawable.ic_gamepad_2, "Arcade", () -> { h.closeSheet(); h.start(new Intent(h, ArcadeActivity.class)); });
+            Item weather = round(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"), () -> { h.closeSheet(); h.openWeather(); });
+            Item profiles = round(R.drawable.ic_users, I18n.get(lang, "tv.cc_switch_profile"), () -> { h.closeSheet(); h.showProfiles(); });
+            if (h.kids()) {
+                add(prayer, guide, arcade, weather);
+                add(profiles);
+                return;
+            }
+            add(prayer, guide, arcade, weather);
+            add(round(R.drawable.ic_sparkles, I18n.get(lang, "tv.home_chip_ask"), () -> { h.closeSheet(); h.openAssistant(); }),
+                round(R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"), () -> { h.closeSheet(); h.openPair(); }),
+                round(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), h::openFindRemote),
+                round(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
+        }
+
+        private static Item round(int icon, String title, Runnable go) { return new Item(icon, title, "", go).round(); }
+
+        /** The remote's name and battery (a warning when low), or the usual caption without a Bluetooth remote. */
+        private static String remoteLine(Home h, String lang) {
+            String r = FindRemote.summary(h, lang);
+            return r != null ? r : I18n.get(lang, "tv.cc_bluetooth_sub");
+        }
+
+        private void addProfileHeader(Home h, String lang) {
+            LinearLayout who = new LinearLayout(h); who.setGravity(Gravity.CENTER_VERTICAL);
+            who.setContentDescription(I18n.get(lang, "tv.control_center")); // tvOS 26: no title, the controls speak for themselves
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
+            String prayer = h.prayerLine();
+            if (prayer.isEmpty()) return;
+            who.addView(ptv(h, prayer, 20, 400, 0xCCFFF6EC));
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2); wl.bottomMargin = Math.round(8 * S);
+            panel.addView(who, wl);
+        }
+
+        private void addVolumeAndMediaRows(Home h, String lang) {
+            AudioManager am = (AudioManager) h.getSystemService(Context.AUDIO_SERVICE);
+            int v = am.getStreamVolume(AudioManager.STREAM_MUSIC), max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+            Runnable outputs = h.kids() ? null : () -> { h.closeSheet(); h.openSheet(new Popup(h, Popup.AUDIO)); }; // OK: where the sound goes
+            add(new Item(R.drawable.ic_volume_2, I18n.get(lang, "tv.cc_volume"), Math.round(100f * v / max) + "%   ◀ ▶", outputs).wide().level((float) v / max)
+                    .adjust(dir -> am.adjustSuggestedStreamVolume(dir > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.STREAM_MUSIC, 0)));
+            if (h.phoneMedia != null) {
+                boolean playing = h.phoneMedia.optBoolean("playing");
+                add(new Item(playing ? R.drawable.ic_pause : R.drawable.ic_play, h.phoneMedia.optString("title"),
+                        I18n.get(lang, "tv.cc_on_phone", h.phoneMedia.optString("artist")), () -> {
+                    h.phoneMediaCommand(playing ? "pause" : "play");
+                }).wide().on(playing).adjust(dir -> h.phoneMediaCommand(dir > 0 ? "next" : "prev")));
+            }
+        }
+
+        static String ssid(Context c) {
+            android.net.wifi.WifiInfo info = ((WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE)).getConnectionInfo();
+            String s = info == null ? null : info.getSSID();
+            boolean hidden = s == null || s.contains("unknown ssid") || s.equals("0x");
+            if (!hidden) return s.replace("\"", "");
+            // Android 9 hides the SSID without location access; the link itself may still be up.
+            String lang = TvViewer.get(c).getLanguage();
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo(); // not location-gated, unlike the SSID / network id
+            boolean up = ni != null && ni.isConnected() && ni.getType() == android.net.ConnectivityManager.TYPE_WIFI;
+            return I18n.get(lang, up ? "tv.cc_wifi_on" : "tv.cc_wifi_off");
+        }
+    }
+
+    // ---------------------------------------------------------------- App menu (hold OK)
+
+    /** Extra channel languages (#71): iptv-org per-language playlists loaded on top of the chosen countries. */
+    static final class ChannelLanguages extends Grid {
+        ChannelLanguages(Home h) { super(h, 560, Gravity.CENTER); rebuild(); }
+
+        @Override void fill() {
+            Home h = home;
+            String lang = TvViewer.get(h).getLanguage();
+            header(I18n.get(lang, "ui.channel_languages_sub"), I18n.get(lang, "ui.channel_languages"));
+            List<String> codes = tech.kousozo.tahoetv.core.Region.channelLanguages();
+            for (int i = 0; i < codes.size(); i += 2) {
+                Item a = item(h, codes.get(i));
+                if (i + 1 < codes.size()) add(a, item(h, codes.get(i + 1))); else add(a.wide());
+            }
+        }
+
+        private Item item(Home h, String code) {
+            Viewer v = TvViewer.get(h);
+            boolean on = v.getChannelLanguages().contains(code);
+            java.util.Locale loc = java.util.Locale.forLanguageTag(code);
+            String name = loc.getDisplayLanguage(loc);
+            return new Item(R.drawable.ic_tv, name.isEmpty() ? code : name, null, () -> {
+                Viewer cur = TvViewer.get(h);
+                List<String> next = new ArrayList<>(cur.getChannelLanguages());
+                if (!next.remove(code)) next.add(code);
+                TvViewer.save(h, cur.withChannelLanguages(next));
+                Live.cached = null;
+                rebuild();
+            }).on(on);
+        }
+    }
+
+    /** A phone on this Wi-Fi asks to connect without a code (#180): approve once with OK, or decline. */
+    static final class PairApprove extends Grid {
+        final Companion companion; final String id, device; boolean decided;
+
+        PairApprove(Home h, Companion c, String id, String device) {
+            super(h, 560, Gravity.CENTER);
+            this.companion = c; this.id = id; this.device = device;
+            rebuild();
+        }
+
+        @Override void fill() {
+            Home h = home;
+            String lang = TvViewer.get(h).getLanguage();
+            header(I18n.get(lang, "tv.pair_request_eb"), I18n.get(lang, "tv.pair_request_title", device));
+            add(new Item(R.drawable.ic_smartphone, I18n.get(lang, "tv.pair_allow"), I18n.get(lang, "tv.pair_allow_sub"),
+                    () -> { decided = true; companion.approvePair(id); h.closeSheet(); }).wide().on(true));
+            add(new Item(R.drawable.ic_lock, I18n.get(lang, "tv.pair_deny"), null,
+                    () -> { decided = true; companion.requests.deny(id); h.closeSheet(); }).wide());
+        }
+
+        @Override public void onClose() { if (!decided) companion.requests.deny(id); super.onClose(); }
+    }
+
+    static final class AppMenu extends Grid {
+        final Home.App app;
+
+        AppMenu(Home h, Home.App app, Tile anchor) {
+            super(h, 340, Gravity.CENTER);
+            this.app = app;
+            setBackgroundColor(0x66000000);
+            rebuild();
+        }
+
+        @Override void fill() {
+            Home h = home;
+            String lang = TvViewer.get(h).getLanguage();
+            header(I18n.get(lang, app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
+            add(new Item(R.drawable.ic_play, I18n.get(lang, "tv.open"), null, () -> { h.closeSheet(); h.launch(app.launch, app, h.focusedTile()); }).wide());
+            if (h.kids()) return;
+            if (app.pkg.equals(Trending.YT) && !h.trending.isEmpty()) {
+                Trending.Video v = h.trending.get(h.trendIndex % h.trending.size());
+                add(new Item(R.drawable.ic_tv, I18n.get(lang, "tv.play_trending"), v.title, () -> { h.closeSheet(); h.start(Trending.watch(v.id)); }).wide());
+            }
+            List<String> pins = HomeDock.dockPackages(h);
+            int at = pins.indexOf(app.pkg);
+            if (at >= 0) {
+                add(new Item(R.drawable.ic_pin_off, I18n.get(lang, "tv.unpin_dock"), null, () -> { pins.remove(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }),
+                    new Item(R.drawable.ic_arrow_left_right, I18n.get(lang, "tv.move"), "◀ ▶", null).adjust(dir -> {
+                        int i = pins.indexOf(app.pkg), j = i + dir;
+                        if (j >= 0 && j < pins.size()) { Collections.swap(pins, i, j); HomeDock.saveDock(h, pins); }
+                    }));
+            } else if (h.dock.size() < HomeDock.dockSlotCap(h))
+                add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.pin_dock"), null, () -> { pins.add(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }).wide());
+            else add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.dock_full"), I18n.get(lang, "tv.dock_remove_one", String.valueOf(HomeDock.dockSlotCap(h))), null).wide());
+            Item info = new Item(R.drawable.ic_info, I18n.get(lang, "tv.info"), null, () -> { h.closeSheet(); h.start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + app.pkg))); });
+            if (app.module != null) { /* not installed yet: no app info or uninstall, OK installs it */ }
+            else if (app.system) add(info.wide());
+            else add(info, new Item(R.drawable.ic_trash_2, I18n.get(lang, "tv.uninstall"), null, () -> { h.closeSheet(); h.start(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.pkg))); }));
+        }
+
+        @Override public boolean key(KeyEvent e) {
+            if ((e.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || e.getKeyCode() == KeyEvent.KEYCODE_ENTER) && e.getRepeatCount() > 0) return true;
+            return super.key(e);
+        }
+    }
+}

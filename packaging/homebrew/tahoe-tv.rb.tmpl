@@ -1,0 +1,21 @@
+cask "tahoe-tv" do
+  arch arm: "arm64", intel: "intel"
+
+  version "@VERSION@"
+  sha256 arm:   "@SHA_ARM@",
+         intel: "@SHA_INTEL@"
+
+  url "https://github.com/0xposa/once-beta/releases/download/v#{version}/ONCE-macos-#{arch}.dmg"
+  name "ONCE"
+  desc "Live TV, remote and recordings for ONCE on your Mac"
+  homepage "https://github.com/0xposa/once-beta"
+
+  depends_on macos: ">= :ventura"
+
+  app "ONCE.app"
+
+  zap trash: [
+    "~/Library/Application Support/ONCE",
+    "~/Library/Preferences/tech.kousozo.once.desktop.plist",
+  ]
+end

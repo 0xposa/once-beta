@@ -1,0 +1,16 @@
+{
+  "id": "tech.kousozo.once.webos",
+  "version": "4.0.6",
+  "vendor": "ONCE",
+  "type": "web",
+  "main": "index.html",
+  "title": "ONCE",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#0d1429",
+  "bgColor": "#08080d",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredMemory": 200,
+  "requiredACG": []
+}
